@@ -1,5 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import {
+  LiveAccounts,
+  LiveJournals,
+} from "@/features/workspace/LiveAccounting";
 import { useRouter } from "next/navigation";
 import {
   AppButton,
@@ -330,6 +334,9 @@ function JournalEditor({
   );
 }
 export function Journals() {
+  return <LiveJournals />;
+}
+function DemoJournals() {
   const { demo, setDemo } = useWorkspace();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
@@ -761,6 +768,9 @@ function AccountEditor({
   );
 }
 export function ChartOfAccounts() {
+  return <LiveAccounts />;
+}
+function DemoChartOfAccounts() {
   const router = useRouter();
   const { demo, setDemo } = useWorkspace();
   const [q, setQ] = useState("");

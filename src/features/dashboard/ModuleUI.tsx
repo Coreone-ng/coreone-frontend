@@ -80,11 +80,13 @@ export function RecordsTable({
   rows,
   label,
   empty = "No data to show yet!",
+  pagination = true,
 }: {
   headers: string[];
   rows: { id: string; cells: ReactNode[]; actions?: RowAction[] }[];
   label: string;
   empty?: string;
+  pagination?: boolean;
 }) {
   const [page, setPage] = useState(1);
   const pages = Math.max(1, Math.ceil(rows.length / 8));
@@ -108,7 +110,10 @@ export function RecordsTable({
             </tr>
           </thead>
           <tbody>
-            {rows.slice((current - 1) * 8, current * 8).map((row) => (
+            {(pagination
+              ? rows.slice((current - 1) * 8, current * 8)
+              : rows
+            ).map((row) => (
               <tr key={row.id}>
                 {row.cells.map((cell, index) => (
                   <td key={index}>{cell}</td>
@@ -124,27 +129,29 @@ export function RecordsTable({
         </table>
       </div>
       {!rows.length && <Empty>{empty}</Empty>}
-      <div className={styles.pagination}>
-        <span>
-          Page {current} of {pages}
-        </span>
-        <div>
-          <AppButton
-            variant="secondary"
-            disabled={current === 1}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous
-          </AppButton>
-          <AppButton
-            variant="secondary"
-            disabled={current === pages}
-            onClick={() => setPage(current + 1)}
-          >
-            Next
-          </AppButton>
+      {pagination && (
+        <div className={styles.pagination}>
+          <span>
+            Page {current} of {pages}
+          </span>
+          <div>
+            <AppButton
+              variant="secondary"
+              disabled={current === 1}
+              onClick={() => setPage(current - 1)}
+            >
+              Previous
+            </AppButton>
+            <AppButton
+              variant="secondary"
+              disabled={current === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              Next
+            </AppButton>
+          </div>
         </div>
-      </div>
+      )}
     </Panel>
   );
 }
@@ -188,6 +195,8 @@ export function TextArea({
   value,
   onChange,
   placeholder,
+  maxLength = 5000,
+  disabled,
 }: {
   label: string;
   name: string;
@@ -195,6 +204,8 @@ export function TextArea({
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
+  maxLength?: number;
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -207,7 +218,8 @@ export function TextArea({
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
         placeholder={placeholder}
-        maxLength={5000}
+        maxLength={maxLength}
+        disabled={disabled}
       />
     </div>
   );

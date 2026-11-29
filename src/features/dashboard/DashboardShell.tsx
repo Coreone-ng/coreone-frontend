@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { isLiveWorkspacePath } from "@/features/workspace/model";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { authRequest } from "@/features/auth/client";
@@ -26,10 +27,11 @@ const navigation = [
   { label: "Settings", icon: "settings", href: "/dashboard/settings" },
 ];
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { snapshot, demo } = useWorkspace();
+  const { snapshot, demo, selectOrganization } = useWorkspace();
   const user = snapshot.user!;
   const router = useRouter();
   const path = usePathname();
+  const live = isLiveWorkspacePath(path);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState("");
@@ -157,7 +159,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   );
   return (
     <div
-      data-demo-theme={demo.settings.appearance.toLowerCase()}
+      data-demo-theme={
+        snapshot.user?.theme || demo.settings.appearance.toLowerCase()
+      }
       className={`${styles.workspace} ${collapsed ? styles.collapsed : ""}`}
     >
       <aside className={styles.sidebar}>
@@ -209,22 +213,45 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <p>
               Hello,{" "}
               <strong>
-                {snapshot.organization?.legal_name || "Swiftroletech Limited"}
+                {snapshot.organization?.legal_name ||
+                  (live ? "Your account" : "Sample business")}
               </strong>
             </p>
+            {snapshot.organizations && snapshot.organizations.length > 1 && (
+              <label>
+                <span className="sr-only">Selected business</span>
+                <select
+                  aria-label="Selected business"
+                  value={snapshot.organization?.id || ""}
+                  onChange={(event) => selectOrganization(event.target.value)}
+                >
+                  {snapshot.organizations.map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.legal_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div>
               {name}
-              <span className={styles.samplePill}>• Sample workspace</span>
+              <span className={styles.samplePill}>
+                {live ? "• Live account data" : "• Demo financial data"}
+              </span>
             </div>
           </div>
           <div className={styles.headerActions}>
             <button
               className={styles.notifications}
-              aria-label="View sample notifications"
+              aria-label={
+                live ? "Notifications unavailable" : "View sample notifications"
+              }
+              disabled={live}
+              title={live ? "Notification API is not available yet" : undefined}
               onClick={() => setNotification(true)}
             >
               <Icon name="notification" />
-              <span>10</span>
+              {!live && <span>10</span>}
             </button>
             <details className={styles.accountMenu}>
               <summary aria-label="Account menu">
@@ -256,8 +283,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <main id="main-content" className={styles.main}>
           <div className={styles.previewBanner}>
             <span>
-              <strong>Sample data.</strong> Changes stay in this tab and reset
-              on refresh.{" "}
+              {live ? (
+                <>
+                  <strong>Live API data.</strong>{" "}
+                  {path.startsWith("/dashboard/reporting/")
+                    ? "This report reads your business records."
+                    : "Changes on this screen save to your account."}
+                </>
+              ) : (
+                <>
+                  <strong>Demo data.</strong> Financial records on this screen
+                  are samples and reset on refresh.
+                </>
+              )}{" "}
               {snapshot.next_step === "create_business" && (
                 <>
                   Your business is not set up yet.{" "}
@@ -278,7 +316,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       {mobileMenu && (
-        <Dialog title="Navigation" onClose={() => setMobileMenu(false)} drawer>
+        <Dialog
+          title="Navigation"
+          sample={!live}
+          onClose={() => setMobileMenu(false)}
+          drawer
+        >
           {nav}
         </Dialog>
       )}
@@ -289,15 +332,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           onClose={() => setPending("")}
         >
           <ul className={styles.pendingList}>
-            <li>
-              Individual profile saving, logo upload, and workspace selection.
-            </li>
+            <li>Individual profile saving and logo upload.</li>
             <li>
               Live invoice delivery, payment allocation, and note previews.
             </li>
             <li>
               Expenses and administration implementation; live billing, security
-              and reporting services.
+              banking, invoicing and remaining report services.
             </li>
             <li>
               Live bank authorization, statement processing, and mobile pairing.
@@ -305,8 +346,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <li>Analytics, activity history, and notification destinations.</li>
           </ul>
           <p className={styles.small}>
-            Current records and bank flows are clearly labeled samples. These
-            previews do not submit accounting records.
+            Features marked Demo use sample records and do not submit accounting
+            data. API-backed screens save live changes.
           </p>
           <AppButton onClick={() => setPending("")}>Got it</AppButton>
         </Dialog>

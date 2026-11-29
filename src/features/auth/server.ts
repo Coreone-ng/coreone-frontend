@@ -171,6 +171,11 @@ export async function handleAuth(request: NextRequest, action: string) {
             phone: user.phone,
             email_verified: user.email_verified,
             phone_verified: user.phone_verified,
+            theme: user.theme,
+            totp_enabled: user.totp_enabled,
+            locale: user.locale,
+            notify_email: user.notify_email,
+            notify_in_app: user.notify_in_app,
           };
           const organizations = await upstream("/v1/orgs", undefined, "GET", {
             Authorization: `Bearer ${token}`,
@@ -195,8 +200,23 @@ export async function handleAuth(request: NextRequest, action: string) {
                 },
                 503,
               );
+            snapshot.organizations = data.map(
+              (org: {
+                id: string;
+                legal_name: string;
+                role?: { id: string; name: string };
+                is_owner?: boolean;
+                status?: string;
+              }) => ({
+                id: org.id,
+                legal_name: org.legal_name,
+                role: org.role,
+                is_owner: org.is_owner,
+                status: org.status,
+              }),
+            );
             snapshot.next_step = data.length ? "dashboard" : "create_business";
-            if (data.length === 1)
+            if (data.length >= 1)
               snapshot.organization = {
                 id: data[0].id,
                 legal_name: data[0].legal_name,

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { loadSession } from "@/features/auth/client";
-import type { Snapshot } from "@/features/auth/model";
+import type { Snapshot, User } from "@/features/auth/model";
 import { sampleContacts, type Contact } from "./model";
 import { createDemoState, type DemoState } from "./demo";
 import styles from "./Dashboard.module.css";
@@ -19,6 +19,9 @@ type Workspace = {
   demo: DemoState;
   setDemo: React.Dispatch<React.SetStateAction<DemoState>>;
   snapshot: Snapshot;
+  refreshSession: () => Promise<void>;
+  updateUser: (user: User) => void;
+  selectOrganization: (id: string) => void;
   contacts: Contact[];
   setContacts: React.Dispatch<React.SetStateAction<Contact[]>>;
   bankConnected: boolean;
@@ -37,6 +40,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState("");
+  const selectedOrganization = useRef("");
   const [contacts, setContacts] = useState(() =>
     sampleContacts.map((contact) => ({ ...contact })),
   );
@@ -58,6 +62,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setSnapshot(undefined);
         router.replace("/onboarding/verify");
         return;
+      }
+      if (data.organizations?.length) {
+        data.organization =
+          data.organizations.find(
+            (org) => org.id === selectedOrganization.current,
+          ) || data.organizations[0];
+        selectedOrganization.current = data.organization.id;
       }
       setSnapshot(data);
     } catch {
@@ -104,6 +115,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         demo,
         setDemo,
         snapshot,
+        refreshSession: check,
+        updateUser: (user) =>
+          setSnapshot((current) => (current ? { ...current, user } : current)),
+        selectOrganization: (id) => {
+          const org = snapshot.organizations?.find((item) => item.id === id);
+          if (org) {
+            selectedOrganization.current = id;
+            setSnapshot((current) =>
+              current ? { ...current, organization: org } : current,
+            );
+          }
+        },
         contacts,
         setContacts,
         bankConnected,

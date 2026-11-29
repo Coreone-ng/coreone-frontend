@@ -27,9 +27,22 @@ export type User = {
   phone?: string;
   email_verified: boolean;
   phone_verified: boolean;
+  theme?: "light" | "dark" | "system";
+  totp_enabled?: boolean;
+  locale?: string;
+  notify_email?: boolean;
+  notify_in_app?: boolean;
+};
+export type OrganizationSummary = {
+  id: string;
+  legal_name: string;
+  role?: { id: string; name: string };
+  is_owner?: boolean;
+  status?: string;
 };
 export type Snapshot = {
-  organization?: { id: string; legal_name: string };
+  organizations?: OrganizationSummary[];
+  organization?: OrganizationSummary;
   user?: User;
   next_step?: NextStep;
   pending?: Pending;

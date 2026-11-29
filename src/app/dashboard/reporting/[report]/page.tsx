@@ -1,3 +1,7 @@
+import {
+  LiveTrialBalance,
+  LiveJournals,
+} from "@/features/workspace/LiveAccounting";
 import { notFound } from "next/navigation";
 import { ReportingDetail } from "@/features/dashboard/Reporting";
 import {
@@ -16,5 +20,7 @@ export default async function Page({
     )
   )
     notFound();
+  if (report === "trial-balance") return <LiveTrialBalance />;
+  if (report === "journal-entries") return <LiveJournals report />;
   return <ReportingDetail key={report} id={report as ReportId} />;
 }

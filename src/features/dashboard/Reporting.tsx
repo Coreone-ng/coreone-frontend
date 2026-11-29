@@ -58,7 +58,12 @@ export function ReportingHub() {
   );
   function exportAll() {
     const models = reportDefinitions
-      .filter((item) => item.id !== "bank-activity")
+      .filter(
+        (item) =>
+          !["bank-activity", "trial-balance", "journal-entries"].includes(
+            item.id,
+          ),
+      )
       .map((item) => buildReport(item.id as ReportId, demo, contacts));
     const rows: (string | number)[][] = models.flatMap((model) => [
       [model.title, "Demo report", model.notice || "Sample data"],
@@ -76,6 +81,18 @@ export function ReportingHub() {
       ]),
       ...reportCsvRows(model).map((row) => [model.title, "Record", ...row]),
     ]);
+    rows.push(
+      [
+        "Trial Balance",
+        "Live report",
+        "Export live data from the Trial Balance page.",
+      ],
+      [
+        "Journal Entries Report",
+        "Live report",
+        "Export live data from the Journal Entries Report page.",
+      ],
+    );
     rows.push([
       "Cash / Bank Activity",
       "Pending",
@@ -101,7 +118,7 @@ export function ReportingHub() {
       ]),
     );
     setNotice(
-      "Downloaded 12 demo reports in one CSV. Cash / Bank Activity is listed as pending a dedicated report design.",
+      "Downloaded 10 demo reports. Trial Balance and Journal Entries now use live API data; export those from their own pages. Cash / Bank Activity still uses its bank preview.",
     );
   }
   return (
@@ -118,7 +135,7 @@ export function ReportingHub() {
             height="24"
             alt=""
           />
-          Export all reports
+          Export demo reports
         </AppButton>
       </ModuleHeading>
       <Panel className={ui.categoryPanel}>
@@ -199,6 +216,9 @@ export function ReportingHub() {
                 </span>
                 <div>
                   <h2>{item.title}</h2>
+                  {["trial-balance", "journal-entries"].includes(item.id) && (
+                    <small className={styles.samplePill}>Live API</small>
+                  )}
                   <p>{item.description}</p>
                   <Link
                     href={reportHref(item.id)}

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LiveSettings } from "@/features/workspace/LiveSettings";
 import { useState } from "react";
 import {
   AppButton,
@@ -146,6 +147,13 @@ function SettingsEdit({
   );
 }
 export function Settings({ tab }: { tab: SettingsTab }) {
+  return tab === "account" || tab === "security" || tab === "preferences" ? (
+    <LiveSettings tab={tab} />
+  ) : (
+    <SampleSettings tab={tab} />
+  );
+}
+function SampleSettings({ tab }: { tab: SettingsTab }) {
   const { demo, setDemo, setBankConnected } = useWorkspace();
   const s = demo.settings;
   const [edit, setEdit] = useState<"personal" | "business" | "address">();

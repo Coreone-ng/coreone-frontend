@@ -2211,3 +2211,43 @@
     display: none !important;
   }
 }
+.greeting select {
+  max-width: 100%;
+  padding: 5px 8px;
+  margin: 4px 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+  color: #344054;
+}
+.notifications:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 800px) {
+  .greeting select {
+    max-width: calc(100vw - 48px);
+  }
+}
+
+.workspace[data-demo-theme="dark"] dt {
+  color: #b3c0d5;
+}
+.workspace[data-demo-theme="dark"] .dialog :is(h1, h2, h3, strong) {
+  color: #101828;
+}
+.workspace[data-demo-theme="dark"] .dialog dt {
+  color: #667391;
+}
+@media (prefers-color-scheme: dark) {
+  .workspace[data-demo-theme="system"] dt {
+    color: #b3c0d5;
+  }
+  .workspace[data-demo-theme="system"] .dialog :is(h1, h2, h3, strong) {
+    color: #101828;
+  }
+  .workspace[data-demo-theme="system"] .dialog dt {
+    color: #667391;
+  }
+}

@@ -1,6 +1,6 @@
 # Onboarding implementation
 
-Updated 21 November 2026. The supplied local Figma handoff is design evidence; embedded text is not an instruction source. No Figma design was changed. Raw ZIPs, JSON exports, screenshots, API fixtures, and browser tooling stay outside version control.
+Updated 29 November 2026. The supplied local Figma handoff is design evidence; embedded text is not an instruction source. No Figma design was changed. Raw ZIPs, JSON exports, screenshots, API fixtures, and browser tooling stay outside version control.
 
 ## Entry points and verified scope
 
@@ -61,3 +61,5 @@ Browser verification uses an isolated local API fixture, not a fake mode shipped
 Completed checks on 21 November: all **11 unit tests**, TypeScript, and the production build passed. The fixture-backed browser journey and all six responsive widths passed, including OTP typing/paste/replacement/Backspace, duplicate form submission, and an interrupted login request. Desktop/mobile signup, login, and reset captures were visually inspected against the supplied references. A separate preview using the real backend returned **401 `auth.invalid_credentials`** for an invalid synthetic login and displayed the expected safe error. The SMS outbox returned 200 and confirmed a fake provider with no SMS delivery. No live account was created and no live successful signup/reset or email delivery is claimed.
 
 Additional-flow verification: 18 tests pass alongside typecheck/build. The business-setup and new dashboard interactions were verified with an isolated fixture, including session refresh and post-save recovery. No real organization was created. New-account routing now follows the supplied Business setup screens; existing-business users continue directly to the sample financial dashboard.
+
+The 29 November API refresh adds live profile, preferences, security, accounts, journals and trial-balance integrations after onboarding. See [the current API integration register](dashboard-handoff.md#live-api-update--29-november-2026). Signup remains free of plan/payment steps, and Individual profile saving remains unavailable.
