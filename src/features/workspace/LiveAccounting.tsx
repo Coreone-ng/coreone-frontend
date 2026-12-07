@@ -1,4 +1,5 @@
 "use client";
+import { RemoteSelect } from "./CommerceUI";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AppButton,
@@ -28,7 +29,6 @@ import {
   type Account,
   type Journal,
   type JournalInput,
-  type Money,
   type Page,
   type TrialBalance,
 } from "./model";
@@ -476,13 +476,26 @@ function JournalEditor({
     journal
       ? journal.lines.map((line) => ({
           account_id: line.account.id,
+          contact_id: line.contact_id || "",
           description: line.description || "",
           debit: (line.debit.amount / 100).toFixed(2),
           credit: (line.credit.amount / 100).toFixed(2),
         }))
       : [
-          { account_id: "", description: "", debit: "0", credit: "0" },
-          { account_id: "", description: "", debit: "0", credit: "0" },
+          {
+            account_id: "",
+            contact_id: "",
+            description: "",
+            debit: "0",
+            credit: "0",
+          },
+          {
+            account_id: "",
+            contact_id: "",
+            description: "",
+            debit: "0",
+            credit: "0",
+          },
         ],
   );
   const [busy, setBusy] = useState(false);
@@ -530,6 +543,7 @@ function JournalEditor({
               memo: String(form.get("memo")),
               lines: lines.map((item) => ({
                 ...item,
+                contact_id: item.contact_id || undefined,
                 debit: toMinor(item.debit),
                 credit: toMinor(item.credit),
               })),
@@ -605,10 +619,7 @@ function JournalEditor({
                   (account) =>
                     !account.archived_at &&
                     (!account.currency ||
-                      account.currency === account.balance.currency) &&
-                    !["accounts_receivable", "accounts_payable"].includes(
-                      account.account_subtype,
-                    ),
+                      account.currency === account.balance.currency),
                 )
                 .map((account) => (
                   <option key={account.id} value={account.id}>
@@ -616,6 +627,17 @@ function JournalEditor({
                   </option>
                 ))}
             </Select>
+            <RemoteSelect
+              label={`Contact ${index + 1}`}
+              path={`orgs/${orgId}/contacts`}
+              value={item.contact_id}
+              disabled={busy}
+              required={["accounts_receivable", "accounts_payable"].includes(
+                accounts.find((account) => account.id === item.account_id)
+                  ?.account_subtype || "",
+              )}
+              onChange={(value) => line(index, "contact_id", value)}
+            />
             <Field
               label={`Description ${index + 1}`}
               value={item.description}
@@ -660,16 +682,21 @@ function JournalEditor({
           onClick={() =>
             setLines((current) => [
               ...current,
-              { account_id: "", description: "", debit: "0", credit: "0" },
+              {
+                account_id: "",
+                contact_id: "",
+                description: "",
+                debit: "0",
+                credit: "0",
+              },
             ])
           }
         >
           + Add Journal Line
         </AppButton>
         <p className={styles.inlineNotice}>
-          Receivable/payable control accounts require a live contact ID; no
-          contacts API is available, so these accounts are excluded. Attachments
-          and foreign-currency journal editing are not supported here yet.
+          Receivable/payable control accounts require a contact. Attachments and
+          foreign-currency journal editing are not supported here yet.
         </p>
         {totals && currency && (
           <dl className={styles.invoiceTotals}>
@@ -1021,13 +1048,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
                 ...(journal.status === "draft" && !report
                   ? [
                       ...(!journal.lines.some(
-                        (line) =>
-                          line.currency !== journal.total.currency ||
-                          ["accounts_receivable", "accounts_payable"].includes(
-                            accounts.data?.data.find(
-                              (item) => item.id === line.account.id,
-                            )?.account_subtype || "",
-                          ),
+                        (line) => line.currency !== journal.total.currency,
                       )
                         ? [
                             {

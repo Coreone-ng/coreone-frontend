@@ -29,7 +29,7 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
     );
   try {
     let raw: string | undefined;
-    if (["POST", "PATCH"].includes(request.method)) {
+    if (["POST", "PATCH", "PUT"].includes(request.method)) {
       raw = await request.text();
       if (raw.length > 262144)
         return reply({ message: "The request is too large." }, 413);
@@ -61,6 +61,26 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
       "limit",
       "cursor",
       "as_of",
+      "contact_id",
+      "country",
+      "has_balance",
+      "issue_from",
+      "issue_to",
+      "due_from",
+      "due_to",
+      "bill_from",
+      "bill_to",
+      "invoice_id",
+      "bill_id",
+      "direction",
+      "method",
+      "include_void",
+      "category_id",
+      "payment_account_id",
+      "owner_type",
+      "owner_id",
+      "archived",
+      "kind",
     ]);
     for (const [key, value] of request.nextUrl.searchParams)
       if (allowed.has(key)) url.searchParams.set(key, value);
@@ -99,9 +119,25 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
       }
       return res;
     }
+    if (result.ok && /\/invoices\/[^/]+\/pdf$/.test(path)) {
+      if (!result.headers.get("content-type")?.startsWith("application/pdf"))
+        return reply({ message: "The service did not return a PDF." }, 502);
+      return new NextResponse(result.body, {
+        status: result.status,
+        headers: {
+          ...headers,
+          "Content-Type": "application/pdf",
+          "Content-Disposition": "attachment; filename=coreone-invoice.pdf",
+        },
+      });
+    }
     const data = await result.json();
     if (!result.ok) {
       const messages: Record<string, string> = {
+        "contact.has_balance":
+          "This contact has an outstanding balance and cannot be deleted.",
+        "payment.payout_account_required":
+          "Set up a payout account in Bank Integrations before creating online checkout.",
         "ledger.unbalanced": "Debits and credits must balance before posting.",
         "ledger.period_locked": "This date is in a locked accounting period.",
         "ledger.not_draft":

@@ -77,6 +77,65 @@ test("same-origin proxy only exposes supported methods and paths", () => {
 test("live labels identify connected pages and keep unsupported financial screens in demo mode", () => {
   assert(isLiveWorkspacePath("/dashboard/reporting/trial-balance"));
   assert(isLiveWorkspacePath("/dashboard/settings/security"));
-  assert(!isLiveWorkspacePath("/dashboard/invoicing"));
+  assert(isLiveWorkspacePath("/dashboard/invoicing"));
+  assert(isLiveWorkspacePath("/dashboard/expenses/transactions"));
+  assert(isLiveWorkspacePath("/dashboard/reporting/payables"));
+  assert(!isLiveWorkspacePath("/dashboard/bank-transactions"));
   assert(!isLiveWorkspacePath("/dashboard/reporting/profit-loss"));
+});
+
+test("commerce proxy accepts exact document actions and keeps unrelated writes inaccessible", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  for (const [parts, method] of [
+    [["contacts", id], "PATCH"],
+    [["invoices", id, "send"], "POST"],
+    [["invoices", id, "pdf"], "GET"],
+    [["bills", id, "approve"], "POST"],
+    [["expenses", id, "void"], "POST"],
+    [["payments", id, "void"], "POST"],
+    [["payout-account"], "PUT"],
+    [["reports", "ar-aging"], "GET"],
+    [["uploads", id, "complete"], "POST"],
+  ])
+    assert.equal(
+      workspaceRoute(["orgs", id, ...parts], method),
+      `/v1/orgs/${id}/${parts.join("/")}`,
+    );
+  for (const [parts, method] of [
+    [["invoices", id, "pay"], "POST"],
+    [["invoices", id, "pdf"], "POST"],
+    [["bills", id, "approve"], "GET"],
+    [["payout-account"], "DELETE"],
+    [["uploads", "../other", "complete"], "POST"],
+  ])
+    assert.equal(workspaceRoute(["orgs", id, ...parts], method), null);
+  assert.equal(workspaceRoute(["banks"], "GET"), "/v1/banks");
+  assert.equal(workspaceRoute(["banks"], "POST"), null);
+});
+
+test("checkout and attachment links reject executable, credential-bearing and insecure destinations", async () => {
+  const { safeLink } = await import("../src/features/workspace/model.ts");
+  assert.equal(
+    safeLink("https://checkout.example.test/pay?ref=1"),
+    "https://checkout.example.test/pay?ref=1",
+  );
+  for (const url of [
+    "javascript:alert(1)",
+    "data:text/html,test",
+    "http://checkout.example.test/pay",
+    "https://user:secret@example.test/pay",
+    "//example.test/pay",
+    "/relative",
+  ])
+    assert.equal(safeLink(url), undefined);
+  assert.equal(
+    safeLink("http://127.0.0.1:8796/file"),
+    "http://127.0.0.1:8796/file",
+  );
+});
+test("document quantities reject zero, exponent notation and unsupported precision", async () => {
+  const { validQuantity } = await import("../src/features/workspace/model.ts");
+  for (const q of ["1", "0.0001", "9999999999.9999"]) assert(validQuantity(q));
+  for (const q of ["0", "-1", "1e2", "0.00001", "10000000000", "NaN", "1."])
+    assert(!validQuantity(q));
 });

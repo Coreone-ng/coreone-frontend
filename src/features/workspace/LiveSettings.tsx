@@ -1,4 +1,5 @@
 "use client";
+import { ActionDialog, useWrite } from "./CommerceUI";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -810,6 +811,12 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                       {busy ? "Saving…" : "Save preferences"}
                     </AppButton>
                   </form>
+                  {org.data && (
+                    <InvoiceDefaults
+                      organization={org.data}
+                      onSaved={org.reload}
+                    />
+                  )}
                 </>
               ) : null}
             </>
@@ -897,5 +904,68 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
         </Dialog>
       )}
     </>
+  );
+}
+
+function InvoiceDefaults({
+  organization,
+  onSaved,
+}: {
+  organization: Organization;
+  onSaved: () => void;
+}) {
+  const [edit, setEdit] = useState(false);
+  const write = useWrite();
+  return (
+    <Block
+      title="Invoice preferences"
+      description={`Default terms: ${organization.default_payment_terms_days ?? "not provided"} days. Automatic reminders: ${organization.invoice_reminders === undefined ? "not provided" : organization.invoice_reminders ? "on" : "off"}.`}
+      action={
+        <AppButton variant="secondary" onClick={() => setEdit(true)}>
+          Edit invoice preferences
+        </AppButton>
+      }
+    >
+      {edit && (
+        <ActionDialog
+          title="Invoice preferences"
+          submit="Save preferences"
+          onClose={() => setEdit(false)}
+          onSubmit={async (form) => {
+            await write(
+              `orgs/${organization.id}`,
+              {
+                default_payment_terms_days: Number(form.get("terms")),
+                invoice_reminders: form.get("reminders") === "on",
+              },
+              "PATCH",
+            );
+            onSaved();
+          }}
+        >
+          <Field
+            label="Default Payment Terms (days)"
+            name="terms"
+            type="number"
+            min={0}
+            max={365}
+            required
+            defaultValue={organization.default_payment_terms_days ?? 0}
+          />
+          <label className={styles.check}>
+            <input
+              name="reminders"
+              type="checkbox"
+              defaultChecked={organization.invoice_reminders ?? false}
+            />
+            Enable automatic invoice reminders
+          </label>
+          <p>
+            Enabling reminders permits the backend to send automatic payment
+            reminder emails.
+          </p>
+        </ActionDialog>
+      )}
+    </Block>
   );
 }

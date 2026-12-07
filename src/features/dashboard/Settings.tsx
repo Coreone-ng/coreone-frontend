@@ -1,4 +1,5 @@
 "use client";
+import { LivePayout } from "@/features/workspace/LivePayout";
 import Link from "next/link";
 import { LiveSettings } from "@/features/workspace/LiveSettings";
 import { useState } from "react";
@@ -147,6 +148,7 @@ function SettingsEdit({
   );
 }
 export function Settings({ tab }: { tab: SettingsTab }) {
+  if (tab === "banks") return <LivePayout />;
   return tab === "account" || tab === "security" || tab === "preferences" ? (
     <LiveSettings tab={tab} />
   ) : (

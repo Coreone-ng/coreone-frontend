@@ -1,3 +1,4 @@
+import { LiveCommerceReport } from "@/features/workspace/LiveCommerceReports";
 import {
   LiveTrialBalance,
   LiveJournals,
@@ -22,5 +23,11 @@ export default async function Page({
     notFound();
   if (report === "trial-balance") return <LiveTrialBalance />;
   if (report === "journal-entries") return <LiveJournals report />;
+  if (
+    report === "receivables" ||
+    report === "payables" ||
+    report === "expenses-summary"
+  )
+    return <LiveCommerceReport kind={report} />;
   return <ReportingDetail key={report} id={report as ReportId} />;
 }

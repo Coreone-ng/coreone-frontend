@@ -27,6 +27,8 @@ export type Organization = {
   city?: string | null;
   state?: string | null;
   postal_code?: string | null;
+  default_payment_terms_days?: number;
+  invoice_reminders?: boolean;
 };
 export type Account = {
   id: string;
@@ -57,6 +59,7 @@ export type Journal = {
   posted_at?: string | null;
   lines: {
     line_no: number;
+    contact_id?: string | null;
     account: AccountRef;
     description?: string | null;
     currency: string;
@@ -175,63 +178,71 @@ export function todayInLagos() {
 }
 export function workspaceRoute(parts: string[], method: string) {
   const p = parts.join("/");
-  if (p === "orgs" && method === "GET") return "/v1/orgs";
-  const uuid = "[0-9a-fA-F-]{36}";
-  if (p === "onboarding/options" && method === "GET")
-    return "/v1/onboarding/options";
-  if (
-    (p === "me" && ["GET", "PATCH"].includes(method)) ||
-    (p === "me/preferences" && method === "PATCH") ||
-    (p === "me/password" && method === "POST") ||
-    (p === "me/sessions" && ["GET", "DELETE"].includes(method)) ||
-    (new RegExp(`^me/sessions/${uuid}$`).test(p) && method === "DELETE") ||
-    (/^me\/totp\/(setup|enable|disable)$/.test(p) && method === "POST") ||
-    (p === "orgs" && method === "GET")
+  const id =
+    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+  const rules: [string, string[]][] = [
+    ["me", ["GET", "PATCH"]],
+    ["me/preferences", ["PATCH"]],
+    ["me/password", ["POST"]],
+    ["me/sessions", ["GET", "DELETE"]],
+    [`me/sessions/${id}`, ["DELETE"]],
+    ["me/totp/(setup|enable|disable)", ["POST"]],
+    ["onboarding/options", ["GET"]],
+    ["banks", ["GET"]],
+    ["orgs", ["GET"]],
+    [`orgs/${id}`, ["GET", "PATCH"]],
+    [
+      `orgs/${id}/(accounts|journals|contacts|invoices|payments|bills|expenses|items|tax-rates)`,
+      ["GET", "POST"],
+    ],
+    [`orgs/${id}/accounts/${id}`, ["GET", "PATCH"]],
+    [`orgs/${id}/accounts/${id}/archive`, ["POST"]],
+    [`orgs/${id}/journals/${id}`, ["GET", "PATCH", "DELETE"]],
+    [`orgs/${id}/journals/${id}/(post|reverse)`, ["POST"]],
+    [`orgs/${id}/contacts/(stats)`, ["GET"]],
+    [`orgs/${id}/contacts/${id}`, ["GET", "PATCH", "DELETE"]],
+    [`orgs/${id}/contacts/${id}/notes`, ["GET", "POST"]],
+    [`orgs/${id}/contacts/${id}/summary`, ["GET"]],
+    [`orgs/${id}/(invoices|bills|expenses)/summary`, ["GET"]],
+    [`orgs/${id}/(invoices|bills|expenses)/${id}`, ["GET", "PATCH", "DELETE"]],
+    [
+      `orgs/${id}/invoices/${id}/(issue|send|remind|void|duplicate|payment-link)`,
+      ["POST"],
+    ],
+    [`orgs/${id}/invoices/${id}/(pdf|share-link)`, ["GET"]],
+    [`orgs/${id}/bills/${id}/(approve|void|mark-paid)`, ["POST"]],
+    [`orgs/${id}/expenses/${id}/void`, ["POST"]],
+    [`orgs/${id}/payments/${id}`, ["GET"]],
+    [`orgs/${id}/payments/${id}/void`, ["POST"]],
+    [`orgs/${id}/reports/(trial-balance|ar-aging|ap-aging)`, ["GET"]],
+    [`orgs/${id}/items/${id}`, ["PATCH"]],
+    [`orgs/${id}/bank-account-lookup`, ["POST"]],
+    [`orgs/${id}/payout-account`, ["GET", "PUT"]],
+    [`orgs/${id}/uploads`, ["POST"]],
+    [`orgs/${id}/uploads/${id}/complete`, ["POST"]],
+    [`orgs/${id}/attachments`, ["GET"]],
+    [`orgs/${id}/attachments/${id}`, ["GET", "DELETE"]],
+  ];
+  return rules.some(
+    ([pattern, methods]) =>
+      new RegExp(`^${pattern}$`).test(p) && methods.includes(method),
   )
-    return `/v1/${p}`;
-  if (!new RegExp(`^orgs/${uuid}`).test(p)) return null;
-  if (new RegExp(`^orgs/${uuid}$`).test(p) && ["GET", "PATCH"].includes(method))
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/accounts$`).test(p) &&
-    ["GET", "POST"].includes(method)
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/accounts/${uuid}$`).test(p) &&
-    ["GET", "PATCH"].includes(method)
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/accounts/${uuid}/archive$`).test(p) &&
-    method === "POST"
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/journals$`).test(p) &&
-    ["GET", "POST"].includes(method)
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/journals/${uuid}$`).test(p) &&
-    ["GET", "PATCH", "DELETE"].includes(method)
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/journals/${uuid}/(post|reverse)$`).test(p) &&
-    method === "POST"
-  )
-    return `/v1/${p}`;
-  if (
-    new RegExp(`^orgs/${uuid}/reports/trial-balance$`).test(p) &&
-    method === "GET"
-  )
-    return `/v1/${p}`;
-  return null;
+    ? `/v1/${p}`
+    : null;
 }
-
 export function isLiveWorkspacePath(path: string) {
+  if (
+    path.startsWith("/dashboard/customers/") ||
+    path.startsWith("/dashboard/expenses/")
+  )
+    return true;
   return [
+    "/dashboard/customers",
+    "/dashboard/invoicing",
+    "/dashboard/reporting/receivables",
+    "/dashboard/reporting/payables",
+    "/dashboard/reporting/expenses-summary",
+    "/dashboard/settings/banks",
     "/dashboard/chart-of-accounts",
     "/dashboard/journal-entries",
     "/dashboard/reporting/trial-balance",
@@ -253,4 +264,26 @@ export function validMoneyTree(value: unknown): boolean {
   )
     return false;
   return Object.values(item).every(validMoneyTree);
+}
+
+export function safeLink(value: string) {
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" &&
+      !(
+        url.protocol === "http:" &&
+        ["127.0.0.1", "localhost"].includes(url.hostname)
+      )
+    )
+      return undefined;
+    if (url.username || url.password) return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
+export function validQuantity(value: string) {
+  return /^\d{1,10}(\.\d{1,4})?$/.test(value) && Number(value) > 0;
 }

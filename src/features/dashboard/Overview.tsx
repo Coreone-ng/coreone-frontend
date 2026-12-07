@@ -212,7 +212,9 @@ export function Overview() {
               onClick={() =>
                 item.label === "Accounting"
                   ? router.push("/dashboard/bank-transactions")
-                  : setPending(`${item.label} is coming next`)
+                  : item.label === "Expenses & Bills"
+                    ? router.push("/dashboard/expenses/transactions")
+                    : setPending(`${item.label} is coming next`)
               }
             >
               <Icon name={item.icon} />

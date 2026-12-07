@@ -21,7 +21,7 @@ const navigation = [
     href: "/dashboard/bank-transactions",
   },
   { label: "Invoicing", icon: "invoice", href: "/dashboard/invoicing" },
-  { label: "Expenses & Bills", icon: "expenses" },
+  { label: "Expenses & Bills", icon: "expenses", href: "/dashboard/expenses" },
   { label: "Reporting", icon: "reports", href: "/dashboard/reporting" },
   { label: "Administration", icon: "administration" },
   { label: "Settings", icon: "settings", href: "/dashboard/settings" },
@@ -125,6 +125,28 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                       </b>
                     )}
                   </button>
+                )}
+                {item.label === "Expenses & Bills" && active && (
+                  <div className={styles.subnav}>
+                    {[
+                      ["transactions", "Expenses"],
+                      ["bills", "Bills"],
+                      ["vendors", "Vendors"],
+                    ].map(([route, label]) => (
+                      <Link
+                        key={route}
+                        href={`/dashboard/expenses/${route}`}
+                        aria-current={
+                          path === `/dashboard/expenses/${route}`
+                            ? "page"
+                            : undefined
+                        }
+                        onClick={() => setMobileMenu(false)}
+                      >
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
                 )}
                 {item.label === "Accounting" && accounting && (
                   <div className={styles.subnav}>

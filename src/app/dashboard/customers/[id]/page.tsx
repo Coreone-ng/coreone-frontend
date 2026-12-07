@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CustomerDetails } from "@/features/dashboard/CustomerDetails";
+import { LiveContactDetails } from "@/features/workspace/LiveContacts";
 export default async function Page({
   params,
 }: {
@@ -8,7 +8,7 @@ export default async function Page({
   const { id } = await params;
   return (
     <Suspense fallback={<p>Loading customer…</p>}>
-      <CustomerDetails id={id} />
+      <LiveContactDetails id={id} />
     </Suspense>
   );
 }

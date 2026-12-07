@@ -60,9 +60,14 @@ export function ReportingHub() {
     const models = reportDefinitions
       .filter(
         (item) =>
-          !["bank-activity", "trial-balance", "journal-entries"].includes(
-            item.id,
-          ),
+          ![
+            "bank-activity",
+            "trial-balance",
+            "journal-entries",
+            "receivables",
+            "payables",
+            "expenses-summary",
+          ].includes(item.id),
       )
       .map((item) => buildReport(item.id as ReportId, demo, contacts));
     const rows: (string | number)[][] = models.flatMap((model) => [
@@ -94,6 +99,11 @@ export function ReportingHub() {
       ],
     );
     rows.push([
+      "Receivables / Payables / Expenses Summary",
+      "Live reports",
+      "Export live data from each report page.",
+    ]);
+    rows.push([
       "Cash / Bank Activity",
       "Pending",
       "A dedicated report layout is not supplied. Use Accounting › Bank Transactions for its existing preview.",
@@ -118,7 +128,7 @@ export function ReportingHub() {
       ]),
     );
     setNotice(
-      "Downloaded 10 demo reports. Trial Balance and Journal Entries now use live API data; export those from their own pages. Cash / Bank Activity still uses its bank preview.",
+      "Downloaded 7 demo reports. Trial Balance, Journal Entries, Receivables, Payables and Expenses Summary use live API data; export those from their own pages. Cash / Bank Activity still uses its bank preview.",
     );
   }
   return (
@@ -216,7 +226,13 @@ export function ReportingHub() {
                 </span>
                 <div>
                   <h2>{item.title}</h2>
-                  {["trial-balance", "journal-entries"].includes(item.id) && (
+                  {[
+                    "trial-balance",
+                    "journal-entries",
+                    "receivables",
+                    "payables",
+                    "expenses-summary",
+                  ].includes(item.id) && (
                     <small className={styles.samplePill}>Live API</small>
                   )}
                   <p>{item.description}</p>

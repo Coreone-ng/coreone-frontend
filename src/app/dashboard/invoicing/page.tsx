@@ -1,4 +1,4 @@
-import { Invoices } from "@/features/dashboard/Invoices";
+import { LiveDocuments } from "@/features/workspace/LiveDocuments";
 export default function Page() {
-  return <Invoices />;
+  return <LiveDocuments kind="invoices" />;
 }
