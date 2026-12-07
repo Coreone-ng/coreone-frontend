@@ -1,3 +1,4 @@
+import { HomeScrollMotion } from "@/features/home/components/ScrollMotion/ScrollMotion";
 import { HeroSection } from "@/features/home/components/HeroSection/HeroSection";
 import { FeaturesSection } from "@/features/home/components/FeaturesSection/FeaturesSection";
 import { ComplianceSection } from "@/features/home/components/ComplianceSection/ComplianceSection";
@@ -11,8 +12,8 @@ import styles from "./page.module.css";
 
 export default function HomePage() {
   return (
-    <>
-      <div id="home" className={styles.headerArea}>
+    <HomeScrollMotion>
+      <div id="home" className={styles.headerArea} data-motion="rise">
         <SiteHeader />
       </div>
       <main id="main-content">
@@ -22,9 +23,11 @@ export default function HomePage() {
         <SecuritySection />
         <PricingSection />
         <TestimonialsSection />
-        <FinalCtaSection />
+        <FinalCtaSection animate />
       </main>
-      <SiteFooter />
-    </>
+      <div data-motion="rise">
+        <SiteFooter />
+      </div>
+    </HomeScrollMotion>
   );
 }

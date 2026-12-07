@@ -1,3 +1,4 @@
+import { MotionText } from "../ScrollMotion/ScrollMotion";
 import { Action } from "@/components/ui/Action/Action";
 import { site } from "@/config/site";
 import { DeviceMockups } from "../DeviceMockups/DeviceMockups";
@@ -9,15 +10,18 @@ export function HeroSection() {
       <div className={styles.stage}>
         <div className={styles.content}>
           <div className={styles.copy}>
-            <div className={styles.badge}>
+            <div className={styles.badge} data-motion="roll">
               <span>Accounting</span>
               <span>Made clearer</span>
             </div>
             <div className={styles.title}>
               <h1 id="hero-title">
-                Smart, simple accounting for modern businesses.
+                <MotionText>
+                  Smart, simple accounting for modern businesses.
+                </MotionText>
               </h1>
               <img
+                data-motion="draw"
                 src="/assets/home/5-10/f5dc1.svg"
                 width={709}
                 height={16.2521}
@@ -25,11 +29,17 @@ export function HeroSection() {
               />
             </div>
             <p className={styles.support}>
-              Track invoices, manage expenses, connect your bank accounts and
-              run reports, all from one place, built around proper double-entry
-              accounting.
+              <MotionText delay={160}>
+                Track invoices, manage expenses, connect your bank accounts and
+                run reports, all from one place, built around proper
+                double-entry accounting.
+              </MotionText>
             </p>
-            <div className={styles.actions}>
+            <div
+              className={styles.actions}
+              data-motion="rise"
+              style={{ "--motion-delay": "280ms" } as React.CSSProperties}
+            >
               <Action href={site.destinations.signup} arrow>
                 Start Free
               </Action>
@@ -47,7 +57,11 @@ export function HeroSection() {
               </Action>
             </div>
           </div>
-          <div className={styles.art}>
+          <div
+            className={styles.art}
+            data-motion="rise"
+            style={{ "--motion-delay": "200ms" } as React.CSSProperties}
+          >
             <DeviceMockups
               desktop="/assets/home/5-10/caf37.png"
               mobile="/assets/home/5-10/3ba8a.png"

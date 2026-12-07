@@ -1,3 +1,4 @@
+import { MotionText } from "../ScrollMotion/ScrollMotion";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container/Container";
 import {
@@ -25,16 +26,24 @@ export function SecuritySection() {
       aria-labelledby="security-title"
     >
       <Container>
-        <Eyebrow>Your data, protected</Eyebrow>
+        <Eyebrow>
+          <span data-motion="roll" style={{ display: "inline-block" }}>
+            Your data, protected
+          </span>
+        </Eyebrow>
         <SectionHeading id="security-title">
-          Built to be trusted
-          <br />
-          with your numbers.
+          <MotionText>
+            Built to be trusted
+            <br />
+            with your numbers.
+          </MotionText>
         </SectionHeading>
         <p className={styles.body}>
-          Bank-level encryption, secure file storage, and a full audit trail of
-          every important change — so you always know your books are safe, and
-          can see exactly who touched what.
+          <MotionText delay={160}>
+            Bank-level encryption, secure file storage, and a full audit trail
+            of every important change — so you always know your books are safe,
+            and can see exactly who touched what.
+          </MotionText>
         </p>
         <Action href={site.destinations.security} arrow>
           Learn More
@@ -43,6 +52,10 @@ export function SecuritySection() {
           {photos.map((photo, index) => (
             <div
               key={photo.file}
+              data-motion="rise"
+              style={
+                { "--motion-delay": `${index * 100}ms` } as React.CSSProperties
+              }
               className={`${styles.photo} ${index === 3 ? styles.shop : ""}`}
             >
               <Image

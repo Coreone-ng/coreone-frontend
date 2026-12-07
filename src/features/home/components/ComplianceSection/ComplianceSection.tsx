@@ -1,3 +1,4 @@
+import { MotionText } from "../ScrollMotion/ScrollMotion";
 import { Container } from "@/components/ui/Container/Container";
 import {
   Eyebrow,
@@ -16,31 +17,48 @@ export function ComplianceSection() {
     >
       <Container className={styles.columns}>
         <div>
-          <Eyebrow>Built for businesses</Eyebrow>
+          <Eyebrow>
+            <span data-motion="roll" style={{ display: "inline-block" }}>
+              Built for businesses
+            </span>
+          </Eyebrow>
           <div className={styles.title}>
             <SectionHeading id="compliance-title">
-              Ready for every
-              <br />
-              market’s tax rules.
+              <MotionText>
+                Ready for every
+                <br />
+                market’s tax rules.
+              </MotionText>
             </SectionHeading>
             <img
               src="/assets/home/26-891/cea2b.svg"
               width={531}
               height={16.2521}
               alt=""
+              data-motion="draw"
               loading="lazy"
             />
           </div>
           <p className={styles.body}>
-            Coreone is designed to adapt to the tax and invoicing requirements
-            of the country where your business operates. Starting with Nigeria,
-            Coreone supports tax-aware financial records, flexible tax settings
-            and compliance-ready data, with the ability to support other markets
-            as your business grows.
+            <MotionText delay={160}>
+              Coreone is designed to adapt to the tax and invoicing requirements
+              of the country where your business operates. Starting with
+              Nigeria, Coreone supports tax-aware financial records, flexible
+              tax settings and compliance-ready data, with the ability to
+              support other markets as your business grows.
+            </MotionText>
           </p>
         </div>
-        <div className={styles.secondary}>
-          <Eyebrow>Starting in Nigeria · Designed to adapt</Eyebrow>
+        <div
+          className={styles.secondary}
+          data-motion="rise"
+          style={{ "--motion-delay": "180ms" } as React.CSSProperties}
+        >
+          <Eyebrow>
+            <span data-motion="roll" style={{ display: "inline-block" }}>
+              Starting in Nigeria · Designed to adapt
+            </span>
+          </Eyebrow>
           <h3>
             Local requirements.
             <br />

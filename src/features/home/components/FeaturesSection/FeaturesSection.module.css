@@ -47,6 +47,9 @@
   top: 0;
 }
 .selection {
+  grid-column: 1;
+  grid-row: 1;
+  overflow-anchor: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   position: relative;
@@ -64,8 +67,10 @@
 }
 .tabRow {
   border-bottom: 1px solid #eceaec;
-  min-height: 90px;
   margin-bottom: 25px;
+  transition:
+    margin-bottom 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms;
 }
 .tabRow:last-child {
   border-bottom: 0;
@@ -81,29 +86,55 @@
   color: #717680;
   text-align: left;
   width: 100%;
-  min-height: 90px;
+  height: 90px;
   font-size: 22px;
   line-height: 30px;
   letter-spacing: -0.85px;
+  transition:
+    height 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    padding 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 300ms;
+}
+.tab:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 .tab img {
   flex-shrink: 0;
 }
 .activeRow {
-  min-height: 30px;
   margin-bottom: 20px;
-  border-bottom: 0;
+  border-bottom-color: transparent;
 }
 .activeRow .tab {
   color: black;
-  font-size: 24px;
   font-weight: 600;
-  min-height: 30px;
+  height: 44px;
   padding: 0;
 }
 .description {
   min-width: 0;
-  margin-bottom: 25px;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 450ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms,
+    visibility 450ms;
+}
+.descriptionActive {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.descriptionClip {
+  min-height: 0;
+  overflow: hidden;
+}
+.descriptionContent {
+  padding-bottom: 25px;
 }
 .description p {
   font-size: 15px;
@@ -126,19 +157,83 @@
 }
 .progress span {
   display: block;
-  width: 51%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: featureProgress var(--feature-duration) linear forwards;
+  animation-play-state: paused;
   background: var(--color-teal);
   height: 2px;
 }
+.showcase[data-running="true"] .descriptionActive .progress span {
+  animation-play-state: running;
+}
+@keyframes featureProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.rotationControl {
+  grid-row: 13;
+  justify-self: end;
+  border: 1px solid #eceaec;
+  border-radius: 20px;
+  background: white;
+  color: #626b77;
+  padding: 8px 12px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.rotationControl:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+}
 .preview {
+  grid-column: 2;
+  grid-row: 1;
+  overflow: clip;
   position: relative;
   background: var(--color-dark);
   margin-block: -27px -34px;
   border-radius: 24px;
   min-width: 0;
 }
-.preview[hidden] {
+.previewPanel {
+  position: absolute;
+  inset: 0;
+}
+.previewPanel[hidden] {
   display: none;
+}
+.previewActive {
+  z-index: 2;
+}
+.previewLeaving {
+  z-index: 1;
+  pointer-events: none;
+}
+.previewMotion {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  opacity: 0;
+  transition:
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.showcase[data-visible="true"] .previewActive .previewMotion {
+  transform: translateY(0);
+  opacity: 1;
+}
+/* Interrupted selections transition from their current position instead of
+   restarting a keyframe at the bottom of the preview. */
+@starting-style {
+  .showcase[data-visible="true"] .previewActive .previewMotion {
+    transform: translateY(100%);
+    opacity: 0;
+  }
 }
 .devices {
   position: absolute;
@@ -171,7 +266,7 @@
     font-size: 20px;
   }
   .activeRow .tab {
-    font-size: 22px;
+    font-size: 20px;
   }
   .devices {
     left: 32px;
@@ -201,7 +296,7 @@
     letter-spacing: -0.4px;
   }
   .activeRow .tab {
-    font-size: 19px;
+    font-size: 17px;
   }
   .description p {
     font-size: 14px;
@@ -242,30 +337,28 @@
   .tabRow {
     margin-bottom: 12px;
   }
-  .tabRow {
-    min-height: 64px;
-  }
   .tab {
     padding: 16px 0;
-    min-height: 64px;
+    height: 64px;
     font-size: 17px;
     line-height: 24px;
   }
   .activeRow {
-    min-height: 32px;
     margin-bottom: 16px;
   }
   .activeRow .tab {
-    font-size: 19px;
-    min-height: 32px;
+    height: 44px;
+    font-size: 17px;
   }
-  .description {
-    margin-bottom: 12px;
+  .descriptionContent {
+    padding-bottom: 12px;
   }
   .description p {
     min-height: 72px;
   }
   .preview {
+    grid-column: 1;
+    grid-row: 2;
     margin: 0;
     border-radius: 0;
     height: 430px;
@@ -291,7 +384,7 @@
     gap: 8px;
   }
   .activeRow .tab {
-    font-size: 17px;
+    font-size: 15px;
   }
   .preview {
     height: 345px;
@@ -300,5 +393,24 @@
     --device-scale: 0.43;
     left: 16px;
     top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabRow,
+  .tab,
+  .description {
+    transition: none;
+  }
+  .progress {
+    display: none;
+  }
+  .previewMotion,
+  .showcase[data-visible="true"] .previewActive .previewMotion,
+  .previewLeaving .previewMotion {
+    transition: none;
+  }
+  .previewLeaving {
+    display: none;
   }
 }

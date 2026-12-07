@@ -16,6 +16,7 @@ export function PricingSection() {
           Plans and pricing
         </h2>
         <div
+          data-motion="rise"
           className={styles.billing}
           role="group"
           aria-label="Billing period"
@@ -37,9 +38,13 @@ export function PricingSection() {
           monthly.
         </p>
         <div className={styles.cards}>
-          {pricingPlans.map((plan) => (
+          {pricingPlans.map((plan, index) => (
             <article
               key={plan.name}
+              data-motion="card"
+              style={
+                { "--motion-delay": `${index * 120}ms` } as React.CSSProperties
+              }
               className={`${styles.tier} ${styles[plan.name.toLowerCase()]} ${plan.popular ? styles.popular : ""}`}
               aria-labelledby={`plan-${plan.name}`}
             >

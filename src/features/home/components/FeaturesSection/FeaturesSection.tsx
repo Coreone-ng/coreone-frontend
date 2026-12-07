@@ -1,3 +1,4 @@
+import { MotionText } from "../ScrollMotion/ScrollMotion";
 import { Container } from "@/components/ui/Container/Container";
 import { Action } from "@/components/ui/Action/Action";
 import {
@@ -18,14 +19,24 @@ export function FeaturesSection() {
       <Container>
         <div className={styles.intro}>
           <div>
-            <Eyebrow>One connected view</Eyebrow>
+            <Eyebrow>
+              <span data-motion="roll" style={{ display: "inline-block" }}>
+                One connected view
+              </span>
+            </Eyebrow>
             <SectionHeading id="features-title">
-              Manage everything
-              <br />
-              in one place.
+              <MotionText>
+                Manage everything
+                <br />
+                in one place.
+              </MotionText>
             </SectionHeading>
           </div>
-          <div className={styles.summary}>
+          <div
+            className={styles.summary}
+            data-motion="rise"
+            style={{ "--motion-delay": "160ms" } as React.CSSProperties}
+          >
             <p>
               Less time chasing numbers. More confidence in the decisions right
               in front of you.

@@ -1,3 +1,4 @@
+import { MotionText } from "../ScrollMotion/ScrollMotion";
 import {
   Eyebrow,
   SectionHeading,
@@ -10,12 +11,23 @@ export function TestimonialsSection() {
     <section className={styles.section} aria-labelledby="testimonials-title">
       <div className={styles.container}>
         <div className={styles.heading}>
-          <Eyebrow>Testimonials</Eyebrow>
+          <Eyebrow>
+            <span data-motion="roll" style={{ display: "inline-block" }}>
+              Testimonials
+            </span>
+          </Eyebrow>
           <SectionHeading id="testimonials-title">
-            Discover what people are saying after using coreone
+            <MotionText>
+              Discover what people are saying after using coreone
+            </MotionText>
           </SectionHeading>
         </div>
-        <div className={styles.stories} aria-label="Customer stories">
+        <div
+          data-motion="rise"
+          style={{ "--motion-delay": "180ms" } as React.CSSProperties}
+          className={styles.stories}
+          aria-label="Customer stories"
+        >
           <div className={styles.outerLeft} aria-hidden="true" />
           <div className={styles.innerLeft} aria-hidden="true" />
           <div className={styles.outerRight} aria-hidden="true" />
