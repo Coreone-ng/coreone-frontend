@@ -130,3 +130,11 @@
     height: auto;
   }
 }
+
+@media (max-width: 767px) {
+  .account {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}

@@ -90,11 +90,13 @@
   .actions,
   .faq .actions {
     margin-top: 32px;
-    gap: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
   }
   .actions > a,
   .actions > button {
-    font-size: 14px;
+    font-size: 16px;
     padding-inline: 18px;
   }
   .underline {

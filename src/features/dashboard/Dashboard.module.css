@@ -2251,3 +2251,24 @@
     color: #667391;
   }
 }
+
+@media (max-width: 767px) {
+  .button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 100%;
+    white-space: normal;
+  }
+  :where(*):has(> .button) {
+    flex-wrap: wrap;
+  }
+  .headingActions,
+  .pagination > div {
+    width: 100%;
+  }
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

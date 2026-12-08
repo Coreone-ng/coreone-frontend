@@ -85,3 +85,18 @@
     transform: scale(0.96);
   }
 }
+
+@media (max-width: 767px) {
+  .action:is(.primary, .secondary) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 100%;
+    grid-column: 1 / -1;
+    white-space: normal;
+    text-align: center;
+  }
+  :where(*):has(> .action:is(.primary, .secondary)) {
+    flex-wrap: wrap;
+  }
+}
