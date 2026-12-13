@@ -1,4 +1,4 @@
-import type { Fields, Snapshot } from "./model";
+import type { Fields, Pending, Snapshot } from "./model";
 
 export class AuthError extends Error {
   fields: Fields;
@@ -61,4 +61,19 @@ export async function loadSession(): Promise<Snapshot> {
     if (!response.ok) throw new AuthError(data);
   }
   return data;
+}
+
+export async function loadSessionAfterAuth(
+  action: string,
+  result: { pending?: Pending },
+): Promise<Snapshot> {
+  // The accepted OTP response and its HttpOnly cookie describe the same step.
+  // Do not block the email-to-phone transition on another network request.
+  if (
+    action === "verify-code" &&
+    result.pending &&
+    ["verify_email", "verify_phone"].includes(result.pending.next_step)
+  )
+    return { pending: result.pending };
+  return loadSession();
 }

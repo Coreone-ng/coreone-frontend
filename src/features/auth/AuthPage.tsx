@@ -12,7 +12,12 @@ import {
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button/Button";
 import { site } from "@/config/site";
-import { AuthError, authRequest, loadSession } from "./client";
+import {
+  AuthError,
+  authRequest,
+  loadSession,
+  loadSessionAfterAuth,
+} from "./client";
 import {
   destination,
   passwordHint,
@@ -169,6 +174,7 @@ function Otp({
           aria-label={`Digit ${index + 1} of 6`}
           aria-invalid={!!error}
           inputMode="numeric"
+          autoFocus={index === 0}
           autoComplete={index === 0 ? "one-time-code" : "off"}
           pattern="[0-9]*"
           disabled={disabled}
@@ -306,14 +312,25 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     setErrors({});
     setNotice("");
     try {
-      await authRequest(action, values);
+      const result = await authRequest(action, values);
       accepted = true;
-      const data = await loadSession();
+      const data = await loadSessionAfterAuth(action, result);
       setSnapshot(data);
       setCode("");
       setRetryAt(0);
-      if (next) router.push(next === "auto" ? destination(data) : next);
-      else
+      if (next) {
+        const target = next === "auto" ? destination(data) : next;
+        // Email and phone verification share this route. Update the step in
+        // place rather than navigating back to the screen we just submitted.
+        if (!(mode === "verify" && target === "/onboarding/verify"))
+          router.push(target);
+        if (
+          action === "verify-code" &&
+          snapshot?.pending?.next_step === "verify_email" &&
+          data.pending?.next_step === "verify_phone"
+        )
+          setNotice("Email verified. Enter the code sent to your phone.");
+      } else
         setNotice(
           action === "change-phone"
             ? "A new code has been sent to your number."
@@ -802,6 +819,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         {form(
           <>
             <Otp
+              key={mode === "verify" ? pending?.next_step : mode}
               value={code}
               onChange={setCode}
               disabled={busy}

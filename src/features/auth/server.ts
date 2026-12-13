@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { businessErrors, type BusinessOptions } from "./business";
 import {
   normalizePhone,
+  pendingAfterVerification,
   signupErrors,
   validEmail,
   validPassword,
@@ -564,7 +565,39 @@ export async function handleAuth(request: NextRequest, action: string) {
         clear(res, ["access", "refresh", "next"]);
       return res;
     }
-    const res = response({ ok: true });
+    let verifiedPending: Pending | null = null;
+    if (action === "verify-code" && pending) {
+      try {
+        verifiedPending = pendingAfterVerification(pending, data);
+      } catch {
+        return response(
+          {
+            message:
+              "The service did not confirm verification. Please retry or sign in to resume.",
+          },
+          502,
+        );
+      }
+      if (
+        !verifiedPending &&
+        (!data.session ||
+          typeof data.session.access_token !== "string" ||
+          !data.session.access_token ||
+          data.session.user?.email_verified !== true ||
+          data.session.user?.phone_verified !== true)
+      )
+        return response(
+          {
+            message:
+              "Your details are verified, but your session could not be started. Please sign in to continue.",
+          },
+          502,
+        );
+    }
+    const res = response({
+      ok: true,
+      ...(verifiedPending ? { pending: verifiedPending } : {}),
+    });
     if (action === "create-business")
       cookie(res, "next", "dashboard", 60 * 60 * 24 * 30);
     if (action === "signup") {
@@ -602,19 +635,10 @@ export async function handleAuth(request: NextRequest, action: string) {
         86400,
       );
     }
-    if (action === "verify-code" && pending && !data.session)
-      cookie(
-        res,
-        "pending",
-        encode({
-          ...pending,
-          next_step: data.next_step,
-          destination: undefined,
-          resendAt: 0,
-        }),
-        86400,
-      );
-    if (data.session) storeSession(res, data.session, result);
+    if (action === "verify-code" && verifiedPending)
+      cookie(res, "pending", encode(verifiedPending), 86400);
+    if (data.session && !verifiedPending)
+      storeSession(res, data.session, result);
     if (action === "totp" || action === "refresh")
       storeSession(res, data, result);
     if (action === "login" && data.totp_required) {

@@ -19,6 +19,23 @@ export type Pending = {
   resendAt: number;
   destination?: string;
 };
+export function pendingAfterVerification(
+  pending: Pending,
+  result: { email_verified?: unknown; phone_verified?: unknown },
+): Pending | null {
+  if (
+    typeof result.email_verified !== "boolean" ||
+    typeof result.phone_verified !== "boolean"
+  )
+    throw new Error("The service did not confirm the verification status.");
+  if (result.email_verified && result.phone_verified) return null;
+  return {
+    ...pending,
+    next_step: result.email_verified ? "verify_phone" : "verify_email",
+    destination: undefined,
+    resendAt: 0,
+  };
+}
 export type User = {
   id: string;
   email: string;
