@@ -1,5 +1,5 @@
 import { MarketingPage } from "@/components/layout/MarketingPage/MarketingPage";
-import { LegalContents } from "./LegalContents";
+import { LegalContents, LegalPageLinks } from "./LegalContents";
 import styles from "./LegalPage.module.css";
 
 type LegalDocument = {
@@ -25,6 +25,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
             <span>Last Updated</span>{" "}
             <time dateTime="2026-10-12">{document.updated}</time>
           </p>
+          <LegalPageLinks />
         </div>
       </header>
       <div className={styles.body}>
