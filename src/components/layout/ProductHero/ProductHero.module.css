@@ -79,6 +79,9 @@
   .container {
     width: calc(100% - 40px);
   }
+  .features .container {
+    width: calc(100% - 32px);
+  }
   .hero h1 {
     font-size: clamp(40px, 9vw, 56px);
     line-height: 1.05;

@@ -1,9 +1,9 @@
 import { MarketingPage } from "@/components/layout/MarketingPage/MarketingPage";
 import { ProductHero } from "@/components/layout/ProductHero/ProductHero";
 import { Action } from "@/components/ui/Action/Action";
+import { SectionNavigation } from "@/components/ui/SectionNavigation/SectionNavigation";
 import { site } from "@/config/site";
 import catalog from "./data/catalog.json";
-import { CatalogNavigation } from "./CatalogNavigation";
 import styles from "./FeatureCatalogPage.module.css";
 
 export function FeatureCatalogPage() {
@@ -33,7 +33,13 @@ export function FeatureCatalogPage() {
       </ProductHero>
       <div id="feature-catalog" className={styles.catalog}>
         <div className={styles.grid}>
-          <CatalogNavigation sections={catalog} />
+          <SectionNavigation
+            variant="features"
+            sections={catalog.map(({ id, navigation }) => ({
+              id,
+              title: navigation,
+            }))}
+          />
           <div>
             {catalog.map((section) => (
               <section

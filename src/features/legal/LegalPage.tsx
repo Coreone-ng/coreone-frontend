@@ -1,5 +1,6 @@
 import { MarketingPage } from "@/components/layout/MarketingPage/MarketingPage";
-import { LegalContents, LegalPageLinks } from "./LegalContents";
+import { SectionNavigation } from "@/components/ui/SectionNavigation/SectionNavigation";
+import { LegalPageLinks } from "./LegalPageLinks";
 import styles from "./LegalPage.module.css";
 
 type LegalDocument = {
@@ -30,7 +31,8 @@ export function LegalPage({ document }: { document: LegalDocument }) {
       </header>
       <div className={styles.body}>
         <div className={styles.grid}>
-          <LegalContents
+          <SectionNavigation
+            variant="legal"
             sections={document.sections.map(({ id, title }) => ({ id, title }))}
           />
           <article className={styles.document} aria-label={document.title}>

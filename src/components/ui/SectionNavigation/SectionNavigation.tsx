@@ -1,33 +1,13 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
 import { useEffect, useId, useRef, useState } from "react";
-import { site } from "@/config/site";
-import styles from "./LegalPage.module.css";
+import styles from "./SectionNavigation.module.css";
 
-export function LegalPageLinks() {
-  const pathname = usePathname();
-  return (
-    <nav className={styles.pages} aria-label="Legal documents">
-      {[
-        { href: site.destinations.privacy, label: "Privacy policy" },
-        { href: site.destinations.terms, label: "Terms of service" },
-      ].map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={pathname === href ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-export function LegalContents({
+export function SectionNavigation({
+  variant,
   sections,
 }: {
+  variant: "legal" | "features";
   sections: { id: string; title: string }[];
 }) {
   const [active, setActive] = useState(sections[0]?.id);
@@ -75,8 +55,11 @@ export function LegalContents({
 
   return (
     <nav
-      className={styles.contents}
-      aria-label="On this page"
+      className={styles.navigation}
+      data-variant={variant}
+      aria-label={
+        variant === "features" ? "Feature categories" : "On this page"
+      }
       onBlur={(event) => {
         if (
           event.relatedTarget &&
