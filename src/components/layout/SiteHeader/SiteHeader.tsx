@@ -32,12 +32,20 @@ export function SiteHeader() {
         aria-label="CoreOne home"
         onClick={() => setOpen(false)}
       >
-        <img
-          src="/assets/brand/coreone.svg"
-          width={147}
-          height={29}
-          alt="CoreOne"
-        />
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcSet="/assets/brand/coreone-mark.svg"
+            width={32}
+            height={29}
+          />
+          <img
+            src="/assets/brand/coreone.svg"
+            width={147}
+            height={29}
+            alt="CoreOne"
+          />
+        </picture>
       </a>
       <button
         ref={toggle}

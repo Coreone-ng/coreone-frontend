@@ -5,6 +5,7 @@ import { Action } from "@/components/ui/Action/Action";
 import { Eyebrow } from "@/components/ui/SectionHeading/SectionHeading";
 import { site } from "@/config/site";
 import { CtaArtwork } from "./CtaArtwork";
+import { MobileCtaArtwork } from "./MobileCtaArtwork";
 import styles from "./FinalCtaSection.module.css";
 
 export function FinalCtaSection({
@@ -30,6 +31,7 @@ export function FinalCtaSection({
     <section className={styles.section} aria-labelledby="cta-title">
       <div className={styles.card}>
         <CtaArtwork />
+        <MobileCtaArtwork />
         <div className={styles.copy}>
           <Eyebrow>
             {animate ? (
@@ -53,7 +55,7 @@ export function FinalCtaSection({
           style={{ "--motion-delay": "200ms" } as React.CSSProperties}
         >
           <Image
-            sizes="(max-width: 767px) 260px, 354px"
+            sizes="(max-width: 767px) 296px, 354px"
             src="/assets/home/26-1726/27209.png"
             width={354}
             height={733}

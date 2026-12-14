@@ -12,6 +12,7 @@ export function DeviceMockups({
   desktopPosition,
   mobilePosition,
   desktopInset,
+  mobileOnly = false,
   priority = false,
   label = "CoreOne accounting dashboard",
 }: {
@@ -22,12 +23,14 @@ export function DeviceMockups({
   desktopPosition?: MockupPosition;
   mobilePosition?: MockupPosition;
   desktopInset?: number;
+  /** On small screens show the single, full-size phone from the mobile design. */
+  mobileOnly?: boolean;
   priority?: boolean;
   label?: string;
 }) {
   return (
     <div
-      className={styles.scene}
+      className={`${styles.scene} ${mobileOnly ? styles.mobileOnly : ""}`}
       style={
         desktopInset === undefined
           ? undefined

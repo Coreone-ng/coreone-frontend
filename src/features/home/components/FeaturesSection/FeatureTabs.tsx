@@ -1,115 +1,27 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-} from "react";
+import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useTimedCarousel, CAROUSEL_ROTATION_MS } from "../useTimedCarousel";
 import { features } from "../../data/features";
 import { DeviceMockups } from "../DeviceMockups/DeviceMockups";
 import { Action } from "@/components/ui/Action/Action";
 import { site } from "@/config/site";
 import styles from "./FeaturesSection.module.css";
 
-const ROTATION_MS = 10_000;
-const TRANSITION_MS = 600;
-
 export function FeatureTabs() {
-  const [selection, setSelection] = useState({
-    index: 0,
-    previous: -1,
-    cycle: 0,
-  });
-  const [inView, setInView] = useState(false);
-  const [pageVisible, setPageVisible] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const [keyboardFocused, setKeyboardFocused] = useState(false);
-  const countdown = useRef({ cycle: -1, remaining: ROTATION_MS });
-  const keyboardInteraction = useRef(false);
-  const showcase = useRef<HTMLDivElement>(null);
+  const {
+    selection,
+    root: showcase,
+    inView,
+    reducedMotion,
+    interactionPaused,
+    running,
+    select,
+    togglePaused,
+    interactionProps,
+  } = useTimedCarousel(features.length);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const selected = selection.index;
-  const interactionPaused = paused || keyboardFocused;
-  const running =
-    inView && pageVisible && !reducedMotion && !paused && !keyboardFocused;
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const motion = () => setReducedMotion(preference.matches);
-    const visibility = () =>
-      setPageVisible(document.visibilityState === "visible");
-    motion();
-    visibility();
-    preference.addEventListener("change", motion);
-    document.addEventListener("visibilitychange", visibility);
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      {
-        threshold: 0.1,
-      },
-    );
-    if (showcase.current) observer.observe(showcase.current);
-    return () => {
-      observer.disconnect();
-      preference.removeEventListener("change", motion);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, []);
-
-  // The clock owns rotation; CSS only draws its progress. A CSS animation-end
-  // event can be lost when visibility or pause changes at the deadline.
-  useEffect(() => {
-    if (countdown.current.cycle !== selection.cycle) {
-      countdown.current = { cycle: selection.cycle, remaining: ROTATION_MS };
-    }
-    if (!running) return;
-    const started = performance.now();
-    const timer = window.setTimeout(() => {
-      countdown.current.remaining = 0;
-      setSelection((current) =>
-        current.cycle === selection.cycle
-          ? {
-              index: (current.index + 1) % features.length,
-              previous: current.index,
-              cycle: current.cycle + 1,
-            }
-          : current,
-      );
-    }, countdown.current.remaining);
-    return () => {
-      window.clearTimeout(timer);
-      countdown.current.remaining = Math.max(
-        0,
-        countdown.current.remaining - (performance.now() - started),
-      );
-    };
-  }, [running, selection.cycle]);
-
-  useEffect(() => {
-    if (selection.previous < 0) return;
-    const timer = window.setTimeout(
-      () => {
-        setSelection((current) =>
-          current.cycle === selection.cycle
-            ? { ...current, previous: -1 }
-            : current,
-        );
-      },
-      reducedMotion ? 0 : TRANSITION_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [selection.cycle, selection.previous, reducedMotion]);
-
-  function select(index: number) {
-    setSelection((current) => ({
-      index,
-      previous: current.index === index ? current.previous : current.index,
-      cycle: current.cycle + 1,
-    }));
-  }
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index;
     if (event.key === "ArrowDown" || event.key === "ArrowRight")
@@ -131,42 +43,10 @@ export function FeatureTabs() {
       className={styles.showcase}
       data-visible={inView}
       data-running={running}
-      style={{ "--feature-duration": `${ROTATION_MS}ms` } as CSSProperties}
-      onPointerDownCapture={(event) => {
-        keyboardInteraction.current = false;
-        if (!(
-          event.target instanceof HTMLElement &&
-          event.target.dataset.rotationControl
-        ))
-          setKeyboardFocused(false);
-      }}
-      onKeyDownCapture={(event) => {
-        if (!(
-          event.target instanceof HTMLElement &&
-          event.target.dataset.rotationControl
-        )) {
-          keyboardInteraction.current = true;
-          setKeyboardFocused(true);
-        }
-      }}
-      onFocusCapture={(event) => {
-        if (!(
-          event.target instanceof HTMLElement &&
-          event.target.dataset.rotationControl
-        )) {
-          setKeyboardFocused(
-            keyboardInteraction.current ||
-              (event.target instanceof HTMLElement &&
-                event.target.matches(":focus-visible")),
-          );
-        }
-      }}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          keyboardInteraction.current = false;
-          setKeyboardFocused(false);
-        }
-      }}
+      style={
+        { "--feature-duration": `${CAROUSEL_ROTATION_MS}ms` } as CSSProperties
+      }
+      {...interactionProps}
     >
       <div className={styles.pattern} aria-hidden="true">
         <img
@@ -208,13 +88,12 @@ export function FeatureTabs() {
                 aria-describedby={
                   selected === index ? `description-${item.id}` : undefined
                 }
-                aria-controls={`panel-${item.id}`}
+                aria-controls={`panel-${item.id} mobile-panel-${item.id}`}
                 tabIndex={selected === index ? 0 : -1}
                 className={styles.tab}
                 onKeyDown={(event) => navigate(event, index)}
                 onClick={(event) => {
-                  if (event.detail > 0) setKeyboardFocused(false);
-                  select(index);
+                  select(index, event.detail > 0);
                 }}
               >
                 <img
@@ -251,12 +130,33 @@ export function FeatureTabs() {
                 <div className={styles.progress} aria-hidden="true">
                   <span key={selection.cycle} />
                 </div>
+                <div
+                  className={styles.mobilePreview}
+                  role="tabpanel"
+                  id={`mobile-panel-${item.id}`}
+                  aria-labelledby={`tab-${item.id}`}
+                  hidden={selected !== index}
+                  tabIndex={selected === index ? 0 : -1}
+                >
+                  {selected === index && item.desktop && item.mobile && (
+                    <DeviceMockups
+                      desktop={item.desktop}
+                      mobile={item.mobile}
+                      desktopCrop={item.desktopCrop}
+                      mobileCrop={item.mobileCrop}
+                      mobilePosition={item.mobilePosition}
+                      mobileOnly
+                      label={`CoreOne ${item.label}`}
+                    />
+                  )}
+                </div>
               </div>
             </div>
           </div>
         ))}
         {!reducedMotion && (
           <button
+            hidden
             type="button"
             className={styles.rotationControl}
             data-rotation-control="true"
@@ -265,11 +165,7 @@ export function FeatureTabs() {
                 ? "Resume feature animations"
                 : "Pause feature animations"
             }
-            onClick={() => {
-              setPaused(!interactionPaused);
-              keyboardInteraction.current = false;
-              setKeyboardFocused(false);
-            }}
+            onClick={togglePaused}
           >
             {interactionPaused ? "▶ Resume" : "Ⅱ Pause"}
           </button>

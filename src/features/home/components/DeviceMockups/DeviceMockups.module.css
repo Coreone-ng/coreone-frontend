@@ -56,3 +56,17 @@
 .mobileScreen img {
   top: -0.45%;
 }
+@media (max-width: 767px) {
+  .mobileOnly {
+    width: 280px;
+    height: 592.1px;
+    flex: 0 0 280px;
+    transform-origin: top center;
+  }
+  .mobileOnly .desktop {
+    display: none;
+  }
+  .mobileOnly .mobile {
+    top: 0;
+  }
+}

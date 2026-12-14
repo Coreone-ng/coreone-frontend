@@ -1876,5 +1876,301 @@
     "height": 24,
     "bytes": 1291,
     "source": "Unmodified icon paths from user-supplied SVG"
+  },
+  {
+    "node": "1354:21093",
+    "figmaName": "Mobile brand mark",
+    "file": "/assets/brand/coreone-mark.svg",
+    "width": 32,
+    "height": 29,
+    "bytes": 3688
+  },
+  {
+    "node": "1354:20994",
+    "figmaName": "hero-grid-mask.svg",
+    "file": "/assets/home/mobile/hero-grid-mask.svg",
+    "width": 960,
+    "height": 960,
+    "bytes": 548
+  },
+  {
+    "node": "1354:20994",
+    "figmaName": "hero-grid-vertical.svg",
+    "file": "/assets/home/mobile/hero-grid-vertical.svg",
+    "width": 960,
+    "height": 960,
+    "bytes": 1235
+  },
+  {
+    "node": "1354:20994",
+    "figmaName": "hero-grid-horizontal.svg",
+    "file": "/assets/home/mobile/hero-grid-horizontal.svg",
+    "width": 960,
+    "height": 960,
+    "bytes": 1239
+  },
+  {
+    "node": "1374:222127",
+    "figmaName": "imgVector",
+    "file": "/assets/home/mobile/cta-line-0.svg",
+    "width": 377,
+    "height": 2310,
+    "bytes": 22108
+  },
+  {
+    "node": "1374:222128",
+    "figmaName": "imgVector1",
+    "file": "/assets/home/mobile/cta-line-1.svg",
+    "width": 386,
+    "height": 2225,
+    "bytes": 17932
+  },
+  {
+    "node": "1374:222129",
+    "figmaName": "imgVector2",
+    "file": "/assets/home/mobile/cta-line-2.svg",
+    "width": 429,
+    "height": 2133,
+    "bytes": 14648
+  },
+  {
+    "node": "1374:222130",
+    "figmaName": "imgVector3",
+    "file": "/assets/home/mobile/cta-line-3.svg",
+    "width": 490,
+    "height": 2035,
+    "bytes": 16469
+  },
+  {
+    "node": "1374:222131",
+    "figmaName": "imgVector4",
+    "file": "/assets/home/mobile/cta-line-4.svg",
+    "width": 558,
+    "height": 1932,
+    "bytes": 16947
+  },
+  {
+    "node": "1374:222132",
+    "figmaName": "imgVector5",
+    "file": "/assets/home/mobile/cta-line-5.svg",
+    "width": 624,
+    "height": 1825,
+    "bytes": 18700
+  },
+  {
+    "node": "1374:222133",
+    "figmaName": "imgVector6",
+    "file": "/assets/home/mobile/cta-line-6.svg",
+    "width": 686,
+    "height": 1714,
+    "bytes": 13214
+  },
+  {
+    "node": "1374:222134",
+    "figmaName": "imgVector7",
+    "file": "/assets/home/mobile/cta-line-7.svg",
+    "width": 740,
+    "height": 1598,
+    "bytes": 12802
+  },
+  {
+    "node": "1374:222135",
+    "figmaName": "imgVector8",
+    "file": "/assets/home/mobile/cta-line-8.svg",
+    "width": 784,
+    "height": 1485,
+    "bytes": 10996
+  },
+  {
+    "node": "1374:222136",
+    "figmaName": "imgVector9",
+    "file": "/assets/home/mobile/cta-line-9.svg",
+    "width": 822,
+    "height": 1369,
+    "bytes": 15566
+  },
+  {
+    "node": "1374:222137",
+    "figmaName": "imgVector10",
+    "file": "/assets/home/mobile/cta-line-10.svg",
+    "width": 849,
+    "height": 1253,
+    "bytes": 10258
+  },
+  {
+    "node": "1374:222138",
+    "figmaName": "imgVector11",
+    "file": "/assets/home/mobile/cta-line-11.svg",
+    "width": 867,
+    "height": 1137,
+    "bytes": 8126
+  },
+  {
+    "node": "1374:222139",
+    "figmaName": "imgVector12",
+    "file": "/assets/home/mobile/cta-line-12.svg",
+    "width": 875,
+    "height": 1024,
+    "bytes": 8840
+  },
+  {
+    "node": "1374:222140",
+    "figmaName": "imgVector13",
+    "file": "/assets/home/mobile/cta-line-13.svg",
+    "width": 874,
+    "height": 914,
+    "bytes": 8719
+  },
+  {
+    "node": "1374:222141",
+    "figmaName": "imgVector14",
+    "file": "/assets/home/mobile/cta-line-14.svg",
+    "width": 863,
+    "height": 807,
+    "bytes": 11041
+  },
+  {
+    "node": "1374:222142",
+    "figmaName": "imgVector15",
+    "file": "/assets/home/mobile/cta-line-15.svg",
+    "width": 843,
+    "height": 705,
+    "bytes": 18364
+  },
+  {
+    "node": "1374:222143",
+    "figmaName": "imgVector16",
+    "file": "/assets/home/mobile/cta-line-16.svg",
+    "width": 814,
+    "height": 607,
+    "bytes": 9634
+  },
+  {
+    "node": "1374:222144",
+    "figmaName": "imgVector17",
+    "file": "/assets/home/mobile/cta-line-17.svg",
+    "width": 777,
+    "height": 514,
+    "bytes": 6842
+  },
+  {
+    "node": "1374:222145",
+    "figmaName": "imgVector18",
+    "file": "/assets/home/mobile/cta-line-18.svg",
+    "width": 732,
+    "height": 429,
+    "bytes": 5833
+  },
+  {
+    "node": "1374:222146",
+    "figmaName": "imgVector19",
+    "file": "/assets/home/mobile/cta-line-19.svg",
+    "width": 680,
+    "height": 350,
+    "bytes": 4601
+  },
+  {
+    "node": "1374:222147",
+    "figmaName": "imgVector20",
+    "file": "/assets/home/mobile/cta-line-20.svg",
+    "width": 621,
+    "height": 279,
+    "bytes": 5105
+  },
+  {
+    "node": "1374:222148",
+    "figmaName": "imgVector21",
+    "file": "/assets/home/mobile/cta-line-21.svg",
+    "width": 558,
+    "height": 216,
+    "bytes": 5161
+  },
+  {
+    "node": "1374:222149",
+    "figmaName": "imgVector22",
+    "file": "/assets/home/mobile/cta-line-22.svg",
+    "width": 489,
+    "height": 161,
+    "bytes": 5912
+  },
+  {
+    "node": "1374:222150",
+    "figmaName": "imgVector23",
+    "file": "/assets/home/mobile/cta-line-23.svg",
+    "width": 414,
+    "height": 115,
+    "bytes": 15165
+  },
+  {
+    "node": "1374:222151",
+    "figmaName": "imgVector24",
+    "file": "/assets/home/mobile/cta-line-24.svg",
+    "width": 336,
+    "height": 79,
+    "bytes": 3583
+  },
+  {
+    "node": "1374:222152",
+    "figmaName": "imgVector25",
+    "file": "/assets/home/mobile/cta-line-25.svg",
+    "width": 255,
+    "height": 51,
+    "bytes": 2405
+  },
+  {
+    "node": "1374:222153",
+    "figmaName": "imgVector26",
+    "file": "/assets/home/mobile/cta-line-26.svg",
+    "width": 167,
+    "height": 30,
+    "bytes": 1702
+  },
+  {
+    "node": "1374:222156",
+    "figmaName": "imgHandDrawnLine",
+    "file": "/assets/home/mobile/cta-scribble.svg",
+    "width": 376,
+    "height": 177,
+    "bytes": 1075
+  },
+  {
+    "node": "1349:20906",
+    "figmaName": "Testimonial portrait 1",
+    "file": "/assets/home/testimonials/portrait-1.webp",
+    "width": 800,
+    "height": 800,
+    "bytes": 26334
+  },
+  {
+    "node": "1349:20929",
+    "figmaName": "Testimonial portrait 2",
+    "file": "/assets/home/testimonials/portrait-2.webp",
+    "width": 800,
+    "height": 1067,
+    "bytes": 20786
+  },
+  {
+    "node": "1349:20964",
+    "figmaName": "Testimonial portrait 3",
+    "file": "/assets/home/testimonials/portrait-3.webp",
+    "width": 800,
+    "height": 1067,
+    "bytes": 25510
+  },
+  {
+    "node": "1349:20987",
+    "figmaName": "Testimonial portrait 4",
+    "file": "/assets/home/testimonials/portrait-4.webp",
+    "width": 800,
+    "height": 1067,
+    "bytes": 42000
+  },
+  {
+    "node": "I1349:20903;3918:426370",
+    "figmaName": "Testimonial badge dot",
+    "file": "/assets/home/testimonials/dot.svg",
+    "width": 8,
+    "height": 8,
+    "bytes": 246
   }
 ]

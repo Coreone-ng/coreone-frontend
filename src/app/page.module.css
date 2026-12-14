@@ -4,6 +4,6 @@
 }
 @media (max-width: 767px) {
   .headerArea {
-    padding-top: 20px;
+    padding-top: 0;
   }
 }

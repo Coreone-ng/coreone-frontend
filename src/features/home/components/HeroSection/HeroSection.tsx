@@ -7,6 +7,20 @@ import styles from "./HeroSection.module.css";
 export function HeroSection() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.mobilePattern} aria-hidden="true">
+        <img
+          src="/assets/home/mobile/hero-grid-vertical.svg"
+          width={960}
+          height={1440}
+          alt=""
+        />
+        <img
+          src="/assets/home/mobile/hero-grid-horizontal.svg"
+          width={960}
+          height={1440}
+          alt=""
+        />
+      </div>
       <div className={styles.stage}>
         <div className={styles.content}>
           <div className={styles.copy}>
@@ -17,7 +31,10 @@ export function HeroSection() {
             <div className={styles.title}>
               <h1 id="hero-title">
                 <MotionText>
-                  Smart, simple accounting for modern businesses.
+                  Smart, simple <br className={styles.mobileBreak} />
+                  accounting <br className={styles.mobileBreak} />
+                  for modern <br className={styles.mobileBreak} />
+                  businesses.
                 </MotionText>
               </h1>
               <img
@@ -65,6 +82,7 @@ export function HeroSection() {
             <DeviceMockups
               desktop="/assets/home/5-10/caf37.png"
               mobile="/assets/home/5-10/3ba8a.png"
+              mobileOnly
               priority
             />
           </div>

@@ -41,7 +41,9 @@ export function FeaturesSection() {
               Less time chasing numbers. More confidence in the decisions right
               in front of you.
             </p>
-            <Action href={site.destinations.signup}>Get Started</Action>
+            <Action href={site.destinations.signup} arrow>
+              Get Started
+            </Action>
           </div>
         </div>
         <FeatureTabs />

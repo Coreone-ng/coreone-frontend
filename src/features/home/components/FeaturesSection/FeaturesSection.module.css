@@ -14,6 +14,11 @@
 .summary {
   padding-bottom: 1px;
 }
+@media (min-width: 768px) {
+  .summary a > svg {
+    display: none;
+  }
+}
 .summary p {
   color: var(--color-body);
   font-size: 24px;
@@ -200,6 +205,9 @@
   border-radius: 24px;
   min-width: 0;
 }
+.mobilePreview {
+  display: none;
+}
 .previewPanel {
   position: absolute;
   inset: 0;
@@ -312,73 +320,102 @@
   }
 }
 @media (max-width: 767px) {
+  .section {
+    padding: 56px 0;
+  }
+  .section > div {
+    width: calc(100% - 32px);
+  }
   .intro {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 13px;
+    margin-bottom: 30px;
   }
   .intro h2 {
     margin-top: 20px;
+    font-size: 30px;
+    line-height: 38px;
+    letter-spacing: -1.28px;
   }
   .summary {
-    max-width: 480px;
+    max-width: none;
   }
   .summary p {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+  .summary > a,
+  .summary > button {
+    min-height: 44px;
+    padding-block: 9px;
   }
   .showcase {
     grid-template-columns: 1fr;
     min-height: auto;
+    border-radius: 10px;
   }
   .selection {
-    margin: 20px;
-    width: calc(100% - 40px);
-    padding: 24px;
+    margin: 10px;
+    width: calc(100% - 20px);
+    padding: 24px 15px;
+    border-radius: 10px;
   }
   .tabRow {
-    margin-bottom: 12px;
+    margin-bottom: 25px;
   }
   .tab {
-    padding: 16px 0;
-    height: 64px;
-    font-size: 17px;
+    padding: 10px 0;
+    height: 44px;
+    font-size: 16px;
     line-height: 24px;
+    gap: 7px;
+    letter-spacing: 0;
+  }
+  .tab img {
+    width: 16px;
+    height: 16px;
   }
   .activeRow {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
   .activeRow .tab {
-    height: 44px;
-    font-size: 17px;
+    height: 30px;
+    font-size: 16px;
   }
   .descriptionContent {
-    padding-bottom: 12px;
+    padding-bottom: 23px;
   }
   .description p {
-    min-height: 72px;
+    min-height: 51px;
+    font-size: 13px;
+    line-height: 17px;
+    margin-bottom: 20px;
+  }
+  .description a,
+  .description button {
+    min-height: 40px;
+    font-size: 15px;
+    padding-block: 7px;
+  }
+  .mobilePreview:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    height: 393px;
+    overflow: clip;
+    padding-top: 15px;
+    margin-top: 20px;
+    --device-scale: 1;
   }
   .preview {
-    grid-column: 1;
-    grid-row: 2;
-    margin: 0;
-    border-radius: 0;
-    height: 430px;
-    overflow: clip;
-  }
-  .devices {
-    top: 40px;
-    left: 24px;
-    --device-scale: 0.55;
+    display: none;
   }
   .pattern {
     opacity: 0.7;
   }
 }
 @media (max-width: 400px) {
-  .selection {
-    margin: 16px;
-    width: calc(100% - 32px);
-    padding: 20px;
-  }
   .tab {
     font-size: 15px;
     gap: 8px;
@@ -386,13 +423,13 @@
   .activeRow .tab {
     font-size: 15px;
   }
-  .preview {
-    height: 345px;
+  .mobilePreview {
+    --device-scale: 1;
   }
-  .devices {
-    --device-scale: 0.43;
-    left: 16px;
-    top: 32px;
+}
+@media (max-width: 360px) {
+  .mobilePreview:not([hidden]) {
+    --device-scale: 0.85;
   }
 }
 

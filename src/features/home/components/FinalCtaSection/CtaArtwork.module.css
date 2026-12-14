@@ -519,10 +519,7 @@
 }
 @media (max-width: 767px) {
   .artwork {
-    width: 1280px;
-    height: 406px;
-    transform: scale(0.65);
-    transform-origin: top left;
+    display: none;
   }
 }
 

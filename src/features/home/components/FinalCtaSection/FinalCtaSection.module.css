@@ -72,34 +72,38 @@
 }
 @media (max-width: 767px) {
   .section {
-    padding: 64px 0;
+    padding: 100px 0;
   }
   .card {
-    width: calc(100% - 40px);
-    height: 650px;
+    width: min(440px, calc(100% - 43px));
+    height: 658px;
   }
   .copy {
-    padding: 36px 28px;
+    padding: 51px 15px;
   }
   .copy h2 {
-    font-size: 40px;
-    line-height: 1.15;
-    margin-top: 20px;
-    margin-bottom: 28px;
+    font-size: 30px;
+    line-height: 38px;
+    letter-spacing: -0.6px;
+    margin-top: 15px;
+    margin-bottom: 20px;
   }
   .copy > p {
-    max-width: 250px;
+    max-width: none;
+    font-size: 14px;
+    line-height: 22px;
   }
   .copy > button,
   .copy > a {
-    font-size: 14px;
-    padding-inline: 20px;
+    font-size: 15px;
+    min-height: 44px;
+    padding: 9px 16px;
   }
   .phone {
     left: 50%;
     transform: translateX(-50%);
-    width: 260px;
-    top: 330px;
+    width: min(296px, calc(100% - 36px));
+    top: 286px;
   }
 }
 @media (max-width: 360px) {
@@ -107,10 +111,10 @@
     width: calc(100% - 32px);
   }
   .copy {
-    padding: 32px 24px;
+    padding: 44px 15px;
   }
   .copy h2 {
-    font-size: 36px;
+    font-size: 28px;
   }
   .copy > button,
   .copy > a {
