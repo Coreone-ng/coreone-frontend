@@ -233,9 +233,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [code, setCode] = useState("");
   const [now, setNow] = useState(Date.now());
   const [retryAt, setRetryAt] = useState(0);
-  const [resumePurpose, setResumePurpose] = useState("verify_email");
   const status = useRef<HTMLDivElement>(null);
-  const setup = ["setup", "verify", "change-phone", "complete"].includes(mode);
+  const setup = ["setup", "verify", "complete"].includes(mode);
   const pending = mode === "reset-verify" ? snapshot?.reset : snapshot?.pending;
   const seconds = Math.max(
     0,
@@ -268,19 +267,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     if (!snapshot || loading) return;
     if (
       snapshot.user &&
-      ["setup", "sign-in", "verify", "change-phone", "totp"].includes(mode) &&
-      (mode !== "verify" ||
-        (snapshot.user.email_verified && snapshot.user.phone_verified))
+      ["setup", "sign-in", "verify", "totp"].includes(mode) &&
+      (mode !== "verify" || snapshot.user.email_verified)
     ) {
       router.replace(destination(snapshot));
       return;
     }
     if (mode === "totp" && !snapshot.totp) router.replace("/sign-in");
-    if (
-      mode === "change-phone" &&
-      snapshot.pending?.next_step !== "verify_phone"
-    )
-      router.replace("/onboarding/verify");
     if (mode === "reset-verify" && !snapshot.reset)
       router.replace("/forgot-password");
     if (mode === "new-password" && !snapshot.canReset)
@@ -320,21 +313,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       setRetryAt(0);
       if (next) {
         const target = next === "auto" ? destination(data) : next;
-        // Email and phone verification share this route. Update the step in
-        // place rather than navigating back to the screen we just submitted.
+        // Email verification and its sign-in recovery state share this route.
         if (!(mode === "verify" && target === "/onboarding/verify"))
           router.push(target);
-        if (
-          action === "verify-code" &&
-          snapshot?.pending?.next_step === "verify_email" &&
-          data.pending?.next_step === "verify_phone"
-        )
-          setNotice("Email verified. Enter the code sent to your phone.");
       } else
         setNotice(
-          action === "change-phone"
-            ? "A new code has been sent to your number."
-            : "If an account matches, a new verification code has been sent.",
+          "If an account matches, a new verification code has been sent.",
         );
     } catch (error) {
       if (accepted) setSnapshot(undefined);
@@ -434,12 +418,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const redirecting =
     !!snapshot &&
     ((!!snapshot.user &&
-      ["setup", "sign-in", "verify", "change-phone", "totp"].includes(mode) &&
-      (mode !== "verify" ||
-        (snapshot.user.email_verified && snapshot.user.phone_verified))) ||
+      ["setup", "sign-in", "verify", "totp"].includes(mode) &&
+      (mode !== "verify" || snapshot.user.email_verified)) ||
       (mode === "totp" && !snapshot.totp) ||
-      (mode === "change-phone" &&
-        snapshot.pending?.next_step !== "verify_phone") ||
       (mode === "reset-verify" && !snapshot.reset) ||
       (mode === "new-password" && !snapshot.canReset) ||
       (mode === "reset-done" && !snapshot.resetDone) ||
@@ -532,7 +513,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               placeholder="Enter your phone number"
               autoComplete="tel-national"
               maxLength={20}
-              hint="To protect your account, we’ll send you a code to verify it’s you. Standard call or SMS rates may apply."
+              hint="Saved as your contact number. Your signup verification code will be sent by email."
               required
               error={errors.phone}
             />
@@ -750,6 +731,22 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         )}
       </>
     );
+  else if (mode === "verify" && snapshot.pending?.emailVerified)
+    content = (
+      <>
+        <div className={styles.successIcon} aria-hidden="true">
+          ✓
+        </div>
+        {title(
+          "Email verified",
+          "Your email has been verified. We couldn’t sign you in automatically. Please sign in to continue.",
+        )}
+        {feedback}
+        <a className={styles.linkButton} href="/sign-in">
+          Sign in
+        </a>
+      </>
+    );
   else if (mode === "verify" && !snapshot.pending)
     content = (
       <>
@@ -761,19 +758,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         {form(
           <>
             {emailField}
-            <div className={styles.field}>
-              <label htmlFor="verification-method">Verification step</label>
-              <select
-                id="verification-method"
-                value={resumePurpose}
-                onChange={(event) => setResumePurpose(event.target.value)}
-              >
-                <option value="verify_email">Verify email first</option>
-                <option value="verify_phone">
-                  Verify phone (email already verified)
-                </option>
-              </select>
-            </div>
             {submit("Send verification code", "Sending code…")}
             <p className={styles.switch}>
               <a href="/setup">Create an account</a> ·{" "}
@@ -783,31 +767,23 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           (data) =>
             run("resume", {
               email: get(data, "email"),
-              purpose: resumePurpose,
+              purpose: "verify_email",
             }),
         )}
       </>
     );
   else if (mode === "verify" || mode === "reset-verify" || mode === "totp") {
-    const phone = mode === "verify" && pending?.next_step === "verify_phone";
     content = (
       <>
         {title(
-          mode === "totp"
-            ? "Two-step verification"
-            : phone
-              ? "Check your text message"
-              : "Check your email",
+          mode === "totp" ? "Two-step verification" : "Check your email",
           mode === "totp"
             ? "Enter the 6-digit code from your authenticator app."
             : "Enter the 6-digit verification code we sent you to verify your identity.",
         )}
         {mode !== "totp" && (
           <p className={styles.destination}>
-            {pending?.destination ||
-              (phone
-                ? pending?.phone || "Your registered phone number"
-                : pending?.email)}
+            {pending?.destination || pending?.email}
           </p>
         )}
         {mode === "reset-verify" && (
@@ -860,55 +836,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             </button>
           </div>
         )}
-        {phone ? (
-          <a className={styles.textButton} href="/onboarding/change-phone">
-            Change Number
-          </a>
-        ) : (
-          <a
-            className={styles.textButton}
-            href={mode === "reset-verify" ? "/forgot-password" : "/sign-in"}
-          >
-            {mode === "reset-verify" ? "Change email" : "Back to sign in"}
-          </a>
-        )}
+        <a
+          className={styles.textButton}
+          href={mode === "reset-verify" ? "/forgot-password" : "/sign-in"}
+        >
+          {mode === "reset-verify" ? "Change email" : "Back to sign in"}
+        </a>
       </>
     );
-  } else if (mode === "change-phone")
-    content = (
-      <>
-        {title(
-          "Change your phone number",
-          "Confirm your password to send a new code to your updated number.",
-        )}
-        {feedback}
-        {form(
-          <>
-            <Field
-              label="Phone Number"
-              name="phone"
-              phone
-              type="tel"
-              autoComplete="tel"
-              required
-              error={errors.phone}
-            />
-            {passwordField()}
-            {submit("Send verification code", "Updating your number…")}
-            <a className={styles.textButton} href="/onboarding/verify">
-              Back to verification
-            </a>
-          </>,
-          (data) =>
-            run(
-              "change-phone",
-              { phone: get(data, "phone"), password: get(data, "password") },
-              "/onboarding/verify",
-            ),
-        )}
-      </>
-    );
-  else if (mode === "new-password")
+  } else if (mode === "new-password")
     content = (
       <>
         {title(
@@ -968,8 +904,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </div>
         {title(
           "You’re signed in",
-          snapshot.user?.email_verified && snapshot.user?.phone_verified
-            ? "Your email and phone number have been successfully verified and confirmed."
+          snapshot.user?.email_verified
+            ? "Your email has been successfully verified."
             : "You have successfully signed in to CoreOne.",
         )}
         {feedback}

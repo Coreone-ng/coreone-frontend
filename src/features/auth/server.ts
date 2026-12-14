@@ -57,7 +57,19 @@ function encode(value: Pending) {
 export async function handleAuth(request: NextRequest, action: string) {
   const read = (key: keyof typeof names) =>
     request.cookies.get(names[key])?.value;
-  const pending = decode(read("pending"));
+  const storedPending = decode(read("pending"));
+  // Accounts left at the old SMS step have already completed email verification.
+  // This only changes the recovery screen; authentication still needs a token.
+  const pending: Pending | undefined =
+    storedPending?.next_step === "verify_phone"
+      ? {
+          ...storedPending,
+          next_step: "create_business",
+          emailVerified: true,
+          destination: undefined,
+          resendAt: 0,
+        }
+      : storedPending;
   const reset = decode(read("reset"));
   const secure =
     request.nextUrl.protocol === "https:" ||
@@ -306,11 +318,10 @@ export async function handleAuth(request: NextRequest, action: string) {
             503,
           );
         const user = await identity.json();
-        if (!user.email_verified || !user.phone_verified)
+        if (!user.email_verified)
           return response(
             {
-              message:
-                "Verify your email and phone before creating a business.",
+              message: "Verify your email before creating a business.",
             },
             403,
           );
@@ -418,12 +429,17 @@ export async function handleAuth(request: NextRequest, action: string) {
             409,
           );
         if (action === "verify-code") requireCode();
+        if (pending.emailVerified)
+          return response(
+            {
+              message:
+                "Your email is already verified. Please sign in to continue.",
+            },
+            409,
+          );
         body = {
           email: pending.email,
-          purpose:
-            pending.next_step === "verify_phone"
-              ? "verify_phone"
-              : "verify_email",
+          purpose: "verify_email",
           ...(action === "verify-code" ? { code } : {}),
         };
         path = `/v1/auth/otp/${action === "send-code" ? "send" : "verify"}`;
@@ -432,30 +448,18 @@ export async function handleAuth(request: NextRequest, action: string) {
         requireEmail();
         body = {
           email,
-          purpose:
-            input.purpose === "verify_phone" ? "verify_phone" : "verify_email",
+          purpose: "verify_email",
         };
         path = "/v1/auth/otp/send";
         break;
       case "change-phone":
-        if (!pending || pending.next_step !== "verify_phone")
-          return response(
-            { message: "Verify your email before changing your phone number." },
-            409,
-          );
-        if (!validPhone(text("phone")))
-          errors.phone = "Enter a valid Nigerian mobile number.";
-        if (!password || password.length > 128)
-          errors.password = "Enter your current password.";
-        body = {
-          email: pending.email,
-          password,
-          phone: normalizePhone(text("phone")),
-          country_code: "NG",
-        };
-        path = "/v1/auth/signup/phone";
-        method = "PUT";
-        break;
+        return response(
+          {
+            message:
+              "SMS verification is no longer part of signup. Verify your email to continue.",
+          },
+          410,
+        );
       case "forgot-password":
         requireEmail();
         body = { email };
@@ -580,11 +584,10 @@ export async function handleAuth(request: NextRequest, action: string) {
       }
       if (
         !verifiedPending &&
-        (!data.session ||
-          typeof data.session.access_token !== "string" ||
+        data.session &&
+        (typeof data.session.access_token !== "string" ||
           !data.session.access_token ||
-          data.session.user?.email_verified !== true ||
-          data.session.user?.phone_verified !== true)
+          data.session.user?.email_verified !== true)
       )
         return response(
           {
@@ -594,6 +597,19 @@ export async function handleAuth(request: NextRequest, action: string) {
           502,
         );
     }
+    if (
+      action === "verify-code" &&
+      pending &&
+      !verifiedPending &&
+      !data.session
+    )
+      verifiedPending = {
+        ...pending,
+        next_step: "create_business",
+        emailVerified: true,
+        destination: undefined,
+        resendAt: 0,
+      };
     const res = response({
       ok: true,
       ...(verifiedPending ? { pending: verifiedPending } : {}),
@@ -607,28 +623,22 @@ export async function handleAuth(request: NextRequest, action: string) {
         encode({
           email: data.email,
           phone: data.phone,
-          next_step: data.next_step,
+          next_step: "verify_email",
           resendAt: Date.now() + data.resend_available_in * 1000,
         }),
         86400,
       );
       clear(res, ["reset", "resetToken", "challenge", "done"]);
     }
-    if (
-      action === "send-code" ||
-      action === "resume" ||
-      action === "change-phone"
-    ) {
+    if (action === "send-code" || action === "resume") {
       cookie(
         res,
         "pending",
         encode({
-          ...(pending || {
-            email,
-            next_step:
-              body.purpose === "verify_phone" ? "verify_phone" : "verify_email",
-          }),
-          ...(action === "change-phone" ? { phone: body.phone as string } : {}),
+          ...(action === "send-code" ? pending : { email }),
+          email: action === "send-code" ? pending!.email : email,
+          next_step: "verify_email",
+          emailVerified: undefined,
           resendAt: Date.now() + data.resend_available_in * 1000,
           destination: data.destination,
         }),

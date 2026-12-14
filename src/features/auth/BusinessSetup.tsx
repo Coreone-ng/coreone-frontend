@@ -119,7 +119,7 @@ export function BusinessSetup({ mode }: { mode: Mode }) {
         router.replace(session.pending ? "/onboarding/verify" : "/sign-in");
         return;
       }
-      if (!session.user.email_verified || !session.user.phone_verified) {
+      if (!session.user.email_verified) {
         router.replace("/onboarding/verify");
         return;
       }

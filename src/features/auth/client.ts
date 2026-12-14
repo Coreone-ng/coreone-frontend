@@ -68,11 +68,12 @@ export async function loadSessionAfterAuth(
   result: { pending?: Pending },
 ): Promise<Snapshot> {
   // The accepted OTP response and its HttpOnly cookie describe the same step.
-  // Do not block the email-to-phone transition on another network request.
+  // Render accepted verification/recovery state without another network request.
   if (
     action === "verify-code" &&
     result.pending &&
-    ["verify_email", "verify_phone"].includes(result.pending.next_step)
+    (result.pending.next_step === "verify_email" ||
+      result.pending.emailVerified === true)
   )
     return { pending: result.pending };
   return loadSession();

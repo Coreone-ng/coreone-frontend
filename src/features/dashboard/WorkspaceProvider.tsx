@@ -58,7 +58,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         router.replace(data.pending ? "/onboarding/verify" : "/sign-in");
         return;
       }
-      if (!data.user.email_verified || !data.user.phone_verified) {
+      if (!data.user.email_verified) {
         setSnapshot(undefined);
         router.replace("/onboarding/verify");
         return;

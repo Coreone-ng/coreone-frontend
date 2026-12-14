@@ -2,7 +2,6 @@ export type AuthMode =
   | "setup"
   | "sign-in"
   | "verify"
-  | "change-phone"
   | "totp"
   | "forgot"
   | "reset-verify"
@@ -18,20 +17,20 @@ export type Pending = {
   next_step: NextStep;
   resendAt: number;
   destination?: string;
+  /** Verification metadata only; never grants an authenticated session. */
+  emailVerified?: boolean;
 };
 export function pendingAfterVerification(
   pending: Pending,
   result: { email_verified?: unknown; phone_verified?: unknown },
 ): Pending | null {
-  if (
-    typeof result.email_verified !== "boolean" ||
-    typeof result.phone_verified !== "boolean"
-  )
+  if (typeof result.email_verified !== "boolean")
     throw new Error("The service did not confirm the verification status.");
-  if (result.email_verified && result.phone_verified) return null;
+  if (result.email_verified) return null;
   return {
     ...pending,
-    next_step: result.email_verified ? "verify_phone" : "verify_email",
+    next_step: "verify_email",
+    emailVerified: undefined,
     destination: undefined,
     resendAt: 0,
   };
@@ -112,7 +111,7 @@ export function signupErrors(values: Record<string, unknown>): Fields {
 }
 export function destination(snapshot: Snapshot) {
   if (snapshot.user)
-    return snapshot.user.email_verified && snapshot.user.phone_verified
+    return snapshot.user.email_verified
       ? snapshot.next_step === "create_business"
         ? "/onboarding/account-type"
         : "/dashboard"
