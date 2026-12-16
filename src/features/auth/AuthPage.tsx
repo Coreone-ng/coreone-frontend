@@ -391,7 +391,11 @@ export function AuthPage({
   const form = (children: ReactNode, submit: (values: FormData) => void) => (
     <form
       noValidate
-      onChange={invitedSignup ? event => setInviteReady(event.currentTarget.checkValidity()) : undefined}
+      onChange={
+        invitedSignup
+          ? (event) => setInviteReady(event.currentTarget.checkValidity())
+          : undefined
+      }
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!busy) submit(new FormData(event.currentTarget));

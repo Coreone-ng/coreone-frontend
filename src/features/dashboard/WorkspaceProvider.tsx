@@ -73,16 +73,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         router.replace("/onboarding/verify");
         return;
       }
+      // Only select the invited business after the session lists it as a membership.
+      const requested =
+        selectedOrganization.current ||
+        new URLSearchParams(window.location.search).get("organization");
+      const match = data.organizations?.find((org) => org.id === requested);
+      if (requested && !selectedOrganization.current && !match) {
+        setError(
+          "The invited business isn’t available in this account yet. Please retry.",
+        );
+        return;
+      }
       if (data.organizations?.length) {
-        // A newly joined team may not be the first business in the account.
-        const requested =
-          selectedOrganization.current ||
-          new URLSearchParams(window.location.search).get("organization");
-        const match = data.organizations.find((org) => org.id === requested);
-        if (requested && !selectedOrganization.current && !match) {
-          setError("The invited business isn’t available in this account yet. Please retry.");
-          return;
-        }
         data.organization = match || data.organizations[0];
         selectedOrganization.current = data.organization.id;
       }

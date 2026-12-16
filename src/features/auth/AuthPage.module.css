@@ -920,3 +920,11 @@
     font-size: 24px;
   }
 }
+@media (max-width: 350px) {
+  .invited .card {
+    padding-inline: 16px;
+  }
+  .invited .country {
+    padding-left: 12px;
+  }
+}
