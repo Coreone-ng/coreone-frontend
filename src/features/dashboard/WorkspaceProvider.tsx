@@ -74,10 +74,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (data.organizations?.length) {
+        // A newly joined team may not be the first business in the account.
+        const requested =
+          selectedOrganization.current ||
+          new URLSearchParams(window.location.search).get("organization");
         data.organization =
-          data.organizations.find(
-            (org) => org.id === selectedOrganization.current,
-          ) || data.organizations[0];
+          data.organizations.find((org) => org.id === requested) ||
+          data.organizations[0];
         selectedOrganization.current = data.organization.id;
       }
       setSnapshot(data);

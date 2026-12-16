@@ -695,3 +695,228 @@
     margin-top: 32px;
   }
 }
+
+/* Invitations share the existing setup, verification and sign-in forms. */
+.inlineLink,
+.menu nav button {
+  border: 0;
+  padding: 0;
+  color: #008eaa;
+  background: transparent;
+  font-weight: 500;
+}
+.inlineLink:hover {
+  text-decoration: underline;
+}
+.menu nav button {
+  text-align: left;
+  padding: 10px 12px;
+}
+.invited .header img {
+  width: auto;
+}
+.invited .menu > button {
+  padding: 0;
+}
+.inviteAvatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 4px;
+  background: #15b8ac;
+}
+.inviteProgress {
+  width: min(520px, 100%);
+  margin: 0 0 27px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  font-size: 12px;
+  color: #667085;
+}
+.inviteProgress li {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  justify-items: center;
+  align-items: center;
+  row-gap: 6px;
+  white-space: nowrap;
+}
+.inviteProgress li:last-child {
+  grid-template-columns: auto;
+}
+.inviteProgress li:not(:last-child)::after {
+  content: "";
+  grid-area: 1/2;
+  height: 1px;
+  width: calc(100% - 32px);
+  background: #eaecf0;
+  align-self: end;
+  margin-bottom: 8px;
+}
+.inviteProgress li[data-active="true"]::after {
+  background: #15b8ac;
+}
+.inviteProgress picture {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #667085;
+  width: 36px;
+  height: 36px;
+}
+.inviteProgress li[data-active="true"] picture {
+  background: #15b8ac;
+  border-color: #15b8ac;
+}
+.inviteProgress li[aria-current] {
+  font-weight: 600;
+  color: #344054;
+}
+.invited .heading {
+  overflow-wrap: anywhere;
+}
+.invited .heading h1 {
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.27px;
+}
+.invited .inputWrap input {
+  min-height: 48px;
+}
+.invited .inputWrap input[readonly] {
+  color: #475467;
+}
+.invited .country {
+  display: flex;
+  align-items: center;
+  padding-left: 24px;
+}
+.invited .field {
+  margin-bottom: 16px;
+}
+.invited .footer {
+  margin-inline: 32px;
+  border-top: 1px solid #eaecf0;
+  padding-inline: 0;
+}
+.invited .footer span {
+  gap: 8px;
+  color: #008e86;
+}
+.invited .footer a + a::before {
+  content: "•";
+  color: #98a2b3;
+  margin-right: 8px;
+}
+.invited[data-mode="complete"] .card {
+  padding-block: 88px;
+  border-radius: 16px;
+}
+.invited[data-mode="complete"] .heading h1 {
+  color: #161443;
+  font-size: 24px;
+}
+.inviteSuccess img {
+  margin: 0 auto 16px;
+}
+.invited .otp {
+  max-width: 324px;
+  margin: 32px auto 24px;
+}
+.invited .otp input {
+  height: 54px;
+}
+.codeSent,
+.invited .feedback .notice {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.codeSent {
+  margin: 12px auto;
+  border-radius: 24px;
+  background: #ecfdf3;
+  padding: 4px 10px;
+  color: #067647;
+  width: fit-content;
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .invited .header {
+    padding-inline: 16px;
+  }
+  .invited .menu > button {
+    min-width: 44px;
+    justify-content: center;
+    margin-right: -6px;
+  }
+  .inviteDown {
+    display: none;
+  }
+  .invited .main {
+    padding: 24px 10px;
+  }
+  .invited .card {
+    padding: 24px;
+    border-radius: 12px;
+  }
+  .inviteProgress {
+    width: calc(100% - 28px);
+    margin-bottom: 24px;
+  }
+  .inviteProgress picture {
+    width: 32px;
+    height: 32px;
+  }
+  .invited .heading h1 {
+    font-size: 26px;
+  }
+  .invited .footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    border: 0;
+    margin: 0;
+    padding: 0 10px 32px;
+  }
+  .invited .submit {
+    padding-block: 10px;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .invited:is([data-mode="verify"], [data-mode="complete"]) {
+    background: white;
+  }
+  .invited:is([data-mode="verify"], [data-mode="complete"]) .main {
+    position: relative;
+    isolation: isolate;
+    padding: 28px 16px;
+  }
+  .invited:is([data-mode="verify"], [data-mode="complete"]) .main::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 240px;
+    z-index: -1;
+    background:
+      url("/assets/onboarding/vertical.svg") center -240px no-repeat,
+      url("/assets/onboarding/horizontal.svg") center -240px no-repeat;
+    mask: url("/assets/onboarding/mask.svg") center -240px no-repeat;
+  }
+  .invited[data-mode="complete"] .card {
+    padding-block: 24px;
+  }
+  .invited[data-mode="verify"] .card {
+    background: transparent;
+    border: none;
+    padding-inline: 0;
+  }
+  .invited[data-mode="verify"] .heading h1 {
+    font-size: 24px;
+  }
+}

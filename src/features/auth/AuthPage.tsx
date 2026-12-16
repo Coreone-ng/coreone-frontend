@@ -31,6 +31,7 @@ import {
 import styles from "./AuthPage.module.css";
 import { AuthShell } from "./AuthShell";
 import type { AuthMode } from "./model";
+import { invitationNames, type InvitationPreview } from "./invitation";
 
 function FieldIcon({ kind }: { kind: "email" | "password" | "person" }) {
   return (
@@ -70,6 +71,7 @@ function Field({
   hint,
   password = false,
   phone = false,
+  invited = false,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -77,6 +79,7 @@ function Field({
   hint?: string;
   password?: boolean;
   phone?: boolean;
+  invited?: boolean;
 }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
@@ -84,16 +87,24 @@ function Field({
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
       <div className={styles.inputWrap}>
-        {!phone && (
-          <FieldIcon
-            kind={
-              password
-                ? "password"
-                : props.type === "email"
-                  ? "email"
-                  : "person"
-            }
+        {invited && !phone ? (
+          <img
+            className={styles.fieldIcon}
+            src={`/assets/onboarding/${password ? "key" : props.type === "email" ? "mail" : "person"}.svg`}
+            alt=""
           />
+        ) : (
+          !phone && (
+            <FieldIcon
+              kind={
+                password
+                  ? "password"
+                  : props.type === "email"
+                    ? "email"
+                    : "person"
+              }
+            />
+          )
         )}
         {phone && (
           <span
@@ -101,6 +112,7 @@ function Field({
             aria-label="Nigeria, country code +234"
           >
             NG
+            {invited && <img src="/assets/onboarding/country.svg" alt="" />}
           </span>
         )}
         <input
@@ -120,19 +132,23 @@ function Field({
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-              {visible && <path d="m3 3 18 18" />}
-            </svg>
+            {invited ? (
+              <img src="/assets/onboarding/eye.svg" alt="" />
+            ) : (
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                {visible && <path d="m3 3 18 18" />}
+              </svg>
+            )}
           </button>
         )}
       </div>
@@ -219,10 +235,24 @@ function Otp({
     </fieldset>
   );
 }
-export function AuthPage({ mode }: { mode: AuthMode }) {
+export function AuthPage({
+  mode,
+  invitation,
+}: {
+  mode: AuthMode;
+  invitation?: {
+    preview: InvitationPreview;
+    session: Snapshot;
+    navigate: (path: string, session: Snapshot) => void;
+  };
+}) {
   const router = useRouter();
-  const [snapshot, setSnapshot] = useState<Snapshot>();
-  const [loading, setLoading] = useState(true);
+  const [snapshot, setSnapshot] = useState<Snapshot | undefined>(
+    invitation?.session,
+  );
+  const [loading, setLoading] = useState(!invitation);
+  const preview = invitation?.preview;
+  const names = preview && invitationNames(preview.full_name);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [message, setMessage] = useState("");
@@ -245,6 +275,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (invitation) return;
     let alive = true;
     loadSession()
       .then((data) => {
@@ -262,9 +293,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     return () => {
       alive = false;
     };
-  }, [mode]);
+  }, [mode, invitation]);
   useEffect(() => {
-    if (!snapshot || loading) return;
+    if (invitation || !snapshot || loading) return;
     if (
       snapshot.user &&
       ["setup", "sign-in", "verify", "totp"].includes(mode) &&
@@ -288,7 +319,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       router.replace("/forgot-password");
     if (mode === "complete" && !snapshot.user)
       router.replace(snapshot.pending ? "/onboarding/verify" : "/sign-in");
-  }, [snapshot, loading, mode, router]);
+  }, [snapshot, loading, mode, router, invitation]);
   useEffect(() => {
     if (message || Object.keys(errors).length) status.current?.focus();
   }, [message, errors]);
@@ -314,7 +345,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       if (next) {
         const target = next === "auto" ? destination(data) : next;
         // Email verification and its sign-in recovery state share this route.
-        if (!(mode === "verify" && target === "/onboarding/verify"))
+        if (invitation) invitation.navigate(target, data);
+        else if (!(mode === "verify" && target === "/onboarding/verify"))
           router.push(target);
       } else
         setNotice(
@@ -333,6 +365,21 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       setBusy(false);
     }
   }
+  const authLink = (href: string, label: string, className?: string) =>
+    invitation && snapshot ? (
+      <button
+        type="button"
+        disabled={busy}
+        className={className || styles.inlineLink}
+        onClick={() => invitation.navigate(href, snapshot)}
+      >
+        {label}
+      </button>
+    ) : (
+      <a className={className} href={href}>
+        {label}
+      </a>
+    );
   const title = (heading: string, description: string) => (
     <div className={styles.heading}>
       <h1>{heading}</h1>
@@ -363,11 +410,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const emailField = (
     <Field
       key="email"
+      invited={!!preview}
       label="Email Address"
       name="email"
       type="email"
       placeholder="you@example.com"
       autoComplete="email"
+      defaultValue={preview?.email}
+      readOnly={!!preview}
       maxLength={254}
       required
       error={errors.email}
@@ -380,12 +430,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   ) => (
     <Field
       label={label}
+      invited={!!preview}
       name={name}
       password
       placeholder={
         name === "confirm_password"
           ? "Re-enter your password"
-          : "Enter your password"
+          : preview && mode === "setup"
+            ? "Create a password"
+            : "Enter your password"
       }
       autoComplete={
         mode === "setup" || mode === "new-password"
@@ -409,13 +462,19 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         (Object.keys(errors).length
           ? "Please check the highlighted fields."
           : "")}
-      {notice && <span className={styles.notice}>{notice}</span>}
+      {notice && (
+        <span className={styles.notice}>
+          {preview && <img src="/assets/onboarding/sent.svg" alt="" />}
+          {notice}
+        </span>
+      )}
       {seconds > 0 && retryAt > now && (
         <span>Please try again in {seconds}s.</span>
       )}
     </div>
   );
   const redirecting =
+    !invitation &&
     !!snapshot &&
     ((!!snapshot.user &&
       ["setup", "sign-in", "verify", "totp"].includes(mode) &&
@@ -453,12 +512,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         </Button>
       </>
     );
-  else if (mode === "setup" && snapshot.pending)
+  else if (mode === "setup" && snapshot.pending && !invitation)
     content = (
       <>
         {title(
           "Let’s pick up where you left off",
-          "Your account is awaiting verification. Continue with your email and phone verification.",
+          "Your account is awaiting verification. Continue with email verification.",
         )}
         {feedback}
         <Button
@@ -479,16 +538,23 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   else if (mode === "setup")
     content = (
       <>
-        {title(
-          "Let’s get you set up",
-          "Set up your account in a few simple steps to get started.",
-        )}
+        {preview
+          ? title(
+              "You are invited",
+              `${preview.inviter_name || "A team administrator"} invited you to join ${preview.organization_name} as ${preview.role.name}.`,
+            )
+          : title(
+              "Let’s get you set up",
+              "Set up your account in a few simple steps to get started.",
+            )}
         {feedback}
         {form(
           <>
             <Field
               label="First Name"
+              invited={!!preview}
               name="first_name"
+              defaultValue={names?.first}
               placeholder="Enter your first name"
               autoComplete="given-name"
               maxLength={100}
@@ -497,7 +563,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             />
             <Field
               label="Last Name"
+              invited={!!preview}
               name="last_name"
+              defaultValue={names?.last}
               placeholder="Enter your last name"
               autoComplete="family-name"
               maxLength={100}
@@ -507,6 +575,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {emailField}
             <Field
               label="Phone Number"
+              invited={!!preview}
               name="phone"
               phone
               type="tel"
@@ -567,7 +636,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {submit("Create account", "Creating your account…")}
             <p className={styles.switch}>
               Already have a CoreOne account?{" "}
-              <a href={site.destinations.login}>Log in</a>
+              {authLink(site.destinations.login, "Log in")}
             </p>
           </>,
           (data) => {
@@ -595,7 +664,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   else if (mode === "sign-in")
     content = (
       <>
-        {title("Log in", "Welcome back! Let’s get you in to CoreOne")}
+        {title(
+          "Log in",
+          preview
+            ? `Sign in to join ${preview.organization_name} as ${preview.role.name}.`
+            : "Welcome back! Let’s get you in to CoreOne",
+        )}
         {feedback}
         <div className={styles.tabs} role="tablist" aria-label="Sign-in method">
           {(["email", "phone"] as const).map((method, index) => (
@@ -661,18 +735,19 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   <input type="checkbox" name="remember_me" />
                   Remember for 30 days
                 </label>
-                <a href="/forgot-password">Forgot password</a>
+                {authLink("/forgot-password", "Forgot password")}
               </div>
               {submit("Sign in", "Signing you in…")}
               <p className={styles.switch}>
                 Don’t have an account?{" "}
-                <a href={site.destinations.signup}>Sign up</a>
+                {authLink(site.destinations.signup, "Sign up")}
               </p>
-              {verificationRequired && (
-                <a className={styles.textButton} href="/onboarding/verify">
-                  Continue account verification
-                </a>
-              )}
+              {verificationRequired &&
+                authLink(
+                  "/onboarding/verify",
+                  "Continue account verification",
+                  styles.textButton,
+                )}
             </>,
             (data) => {
               const invalid: Fields = {};
@@ -717,7 +792,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {emailField}
             {submit("Send verification code", "Sending verification code…")}
             <p className={styles.switch}>
-              Remember your password? <a href="/sign-in">Sign in</a>
+              Remember your password? {authLink("/sign-in", "Sign in")}
             </p>
           </>,
           (data) => {
@@ -742,9 +817,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           "Your email has been verified. We couldn’t sign you in automatically. Please sign in to continue.",
         )}
         {feedback}
-        <a className={styles.linkButton} href="/sign-in">
-          Sign in
-        </a>
+        {authLink("/sign-in", "Sign in", styles.linkButton)}
       </>
     );
   else if (mode === "verify" && !snapshot.pending)
@@ -760,8 +833,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {emailField}
             {submit("Send verification code", "Sending code…")}
             <p className={styles.switch}>
-              <a href="/setup">Create an account</a> ·{" "}
-              <a href="/sign-in">Sign in</a>
+              {authLink("/setup", "Create an account")} ·{" "}
+              {authLink("/sign-in", "Sign in")}
             </p>
           </>,
           (data) =>
@@ -786,6 +859,16 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             {pending?.destination || pending?.email}
           </p>
         )}
+        {preview &&
+          mode === "verify" &&
+          !notice &&
+          !message &&
+          !errors.code && (
+            <p role="status" className={styles.codeSent}>
+              <img alt="" src="/assets/onboarding/sent.svg" />
+              Check your email for the code.
+            </p>
+          )}
         {mode === "reset-verify" && (
           <p className={styles.hint}>
             If an account matches this email, you’ll receive a code.
@@ -836,12 +919,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             </button>
           </div>
         )}
-        <a
-          className={styles.textButton}
-          href={mode === "reset-verify" ? "/forgot-password" : "/sign-in"}
-        >
-          {mode === "reset-verify" ? "Change email" : "Back to sign in"}
-        </a>
+        {authLink(
+          mode === "reset-verify" && !invitation
+            ? "/forgot-password"
+            : "/sign-in",
+          mode === "reset-verify" && !invitation
+            ? "Change email"
+            : "Back to sign in",
+          styles.textButton,
+        )}
       </>
     );
   } else if (mode === "new-password")
@@ -891,9 +977,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           "Success",
           "You have successfully updated your password. You can now sign in with your new password.",
         )}
-        <a className={styles.linkButton} href="/sign-in">
-          Sign in
-        </a>
+        {authLink("/sign-in", "Sign in", styles.linkButton)}
       </>
     );
   else
@@ -935,6 +1019,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     );
   return (
     <AuthShell
+      invited={!!invitation}
+      onSignIn={
+        invitation && snapshot
+          ? () => invitation.navigate("/sign-in", snapshot)
+          : undefined
+      }
       setup={setup}
       mode={mode}
       step={mode === "setup" ? 0 : mode === "complete" ? 2 : 1}

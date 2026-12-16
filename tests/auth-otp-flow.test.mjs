@@ -7,6 +7,10 @@ import {
   pendingAfterVerification,
 } from "../src/features/auth/model.ts";
 import { loadSessionAfterAuth } from "../src/features/auth/client.ts";
+import {
+  invitationStep,
+  invitationNames,
+} from "../src/features/auth/invitation.ts";
 
 const require = createRequire(import.meta.url);
 const { NextRequest } = require("next/server");
@@ -70,6 +74,137 @@ const session = {
   next_step: "create_business",
   user: { email_verified: true, phone_verified: false },
 };
+
+const invite = {
+  email: "invitee@example.test",
+  full_name: "Ada Grace Okafor",
+  inviter_name: "Team Admin",
+  organization_name: "Test Ltd",
+  role: { name: "Accountant" },
+  expires_at: "2099-01-02T00:00:00Z",
+};
+const invitationRequest = (action, token = "a-test_token.123", cookie = "") =>
+  handleAuth(request(action, null, { token }, cookie), action);
+
+test("invitation preview validates tokens and sends no credentials upstream", async () => {
+  const fetch = mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(new URL(url).pathname, "/v1/invitations/a-test_token.123");
+    assert.equal(init.method, "GET");
+    assert.equal(init.cache, "no-store");
+    assert.equal(init.headers.Authorization, undefined);
+    assert.equal(init.headers.Cookie, undefined);
+    return Response.json({ ...invite, private_field: "omit" });
+  });
+  for (const token of [
+    "",
+    "..",
+    "../me",
+    "%2e%2e",
+    "a?b",
+    "a/b",
+    "x".repeat(129),
+  ]) {
+    assert.equal(
+      (await invitationRequest("preview-invitation", token)).status,
+      404,
+    );
+  }
+  const res = await invitationRequest(
+    "preview-invitation",
+    undefined,
+    "coreone_access=test",
+  );
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await res.json(), invite);
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("invitation errors preserve closed states without returning the upstream token", async () => {
+  let status = 404;
+  mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      status === 200
+        ? { ...invite, expires_at: "2020-01-02T00:00:00Z" }
+        : { instance: "/v1/invitations/a-test_token.123" },
+      { status },
+    ),
+  );
+  for (status of [404, 409, 410, 429, 500, 200]) {
+    const res = await invitationRequest("preview-invitation");
+    assert.equal(
+      res.status,
+      status === 200 ? 410 : status === 500 ? 502 : status,
+    );
+    assert.doesNotMatch(await res.text(), /a-test_token/);
+  }
+});
+
+test("acceptance requires an explicit same-origin request and a matching verified session", async () => {
+  const action = "accept-invitation";
+  const cookie = "coreone_access=test";
+  let identity = { email: "other@example.test", email_verified: true };
+  let accepted = 0;
+  mock.method(globalThis, "fetch", async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === "/v1/invitations/a-test_token.123")
+      return Response.json(invite);
+    assert.equal(init.headers.Authorization, "Bearer test");
+    if (path === "/v1/me") return Response.json(identity);
+    assert.equal(path, "/v1/invitations/a-test_token.123/accept");
+    assert.equal(init.method, "POST");
+    assert.equal(init.body, undefined);
+    accepted++;
+    return Response.json({ id: "joined", legal_name: "Test Ltd" });
+  });
+  const foreign = request(action, null, { token: "a-test_token.123" }, cookie);
+  foreign.headers.set("origin", "https://other.example");
+  assert.equal((await handleAuth(foreign, action)).status, 403);
+  assert.equal((await invitationRequest(action)).status, 401);
+  assert.equal(
+    (await invitationRequest(action, undefined, cookie)).status,
+    403,
+  );
+  identity = { email: invite.email, email_verified: false };
+  assert.equal(
+    (await invitationRequest(action, undefined, cookie)).status,
+    403,
+  );
+  assert.equal(accepted, 0);
+  identity = { email: invite.email.toUpperCase(), email_verified: true };
+  const res = await invitationRequest(action, undefined, cookie);
+  assert.deepEqual(await res.json(), { organizationId: "joined" });
+  assert.equal(accepted, 1);
+});
+
+test("invited accounts return to acceptance after email verification or sign-in", () => {
+  const step = (snapshot, path) => invitationStep(snapshot, invite.email, path);
+  assert.deepEqual(invitationNames(invite.full_name), {
+    first: "Ada",
+    last: "Grace Okafor",
+  });
+  assert.equal(step({}), "setup");
+  assert.equal(step({}, "/sign-in"), "sign-in");
+  assert.equal(step({ totp: true }, "/sign-in/totp"), "totp");
+  assert.equal(step({ pending: { email: invite.email } }), "verify");
+  assert.equal(
+    step({ user: { email: invite.email, email_verified: false } }),
+    "verify",
+  );
+  assert.equal(
+    step({ user: { email: "other@example.test", email_verified: true } }),
+    "different-account",
+  );
+  assert.equal(
+    step(
+      {
+        user: { email: invite.email, email_verified: true },
+        next_step: "create_business",
+      },
+      "/onboarding/account-type",
+    ),
+    "accept",
+  );
+});
 
 test("email alone completes verification; phone status is not required", () => {
   assert.equal(

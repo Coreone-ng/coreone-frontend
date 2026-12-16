@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  sameEmail,
+  validInvitationToken,
+  type InvitationPreview,
+} from "./invitation";
 import { businessErrors, type BusinessOptions } from "./business";
 import {
   normalizePhone,
@@ -273,6 +278,85 @@ export async function handleAuth(request: NextRequest, action: string) {
     }
     const text = (key: string) =>
       typeof input[key] === "string" ? (input[key] as string) : "";
+    if (action === "preview-invitation" || action === "accept-invitation") {
+      // Keep the invitation secret out of proxy URLs, error details and browser storage.
+      const token = text("token");
+      const accept = action === "accept-invitation";
+      const access = read("access");
+      const invitationError = (status: number) => {
+        const failures: Record<number, string> = {
+          401: "Sign in again to accept this invitation.",
+          403: "Sign in with the verified email address this invitation was sent to.",
+          404: "This invitation link is invalid. Check your email or ask for another invitation.",
+          409: "This invitation has already been used or revoked.",
+          410: "This invitation has expired. Ask the team administrator for a new one.",
+          429: "Too many requests. Please wait a moment and try again.",
+        };
+        return response(
+          {
+            message:
+              failures[status] ||
+              "We couldn’t check this invitation. Please try again.",
+          },
+          failures[status] ? status : 502,
+        );
+      };
+      if (!validInvitationToken(token)) return invitationError(404);
+      if (accept && !access) return invitationError(401);
+      const url = "/v1/invitations/" + encodeURIComponent(token);
+      const preview = await upstream(url, undefined, "GET");
+      if (!preview.ok) return invitationError(preview.status);
+      const invite: InvitationPreview = await preview.json();
+      if (
+        !invite ||
+        typeof invite.email !== "string" ||
+        !validEmail(invite.email) ||
+        typeof invite.full_name !== "string" ||
+        typeof invite.inviter_name !== "string" ||
+        typeof invite.organization_name !== "string" ||
+        !invite.organization_name.trim() ||
+        typeof invite.role?.name !== "string" ||
+        !invite.role.name.trim() ||
+        typeof invite.expires_at !== "string" ||
+        !Number.isFinite(Date.parse(invite.expires_at))
+      )
+        return invitationError(502);
+      if (Date.parse(invite.expires_at) <= Date.now())
+        return invitationError(410);
+      if (!accept) {
+        return response({
+          email: invite.email,
+          full_name: invite.full_name,
+          inviter_name: invite.inviter_name,
+          organization_name: invite.organization_name,
+          role: { name: invite.role.name },
+          expires_at: invite.expires_at,
+        });
+      }
+      const authorization = { Authorization: `Bearer ${access}` };
+      const me = await upstream("/v1/me", undefined, "GET", authorization);
+      if (!me.ok) return invitationError(me.status === 401 ? 401 : 502);
+      const user = await me.json();
+      if (
+        user?.email_verified !== true ||
+        typeof user.email !== "string" ||
+        !sameEmail(user.email, invite.email)
+      )
+        return invitationError(403);
+      const result = await upstream(
+        url + "/accept",
+        undefined,
+        "POST",
+        authorization,
+      );
+      if (!result.ok) return invitationError(result.status);
+      const organization = await result.json();
+      if (typeof organization?.id !== "string" || !organization.id)
+        return invitationError(502);
+      const res = response({ organizationId: organization.id });
+      cookie(res, "next", "dashboard", 60 * 60 * 24 * 30);
+      return res;
+    }
     let path = "",
       method = "POST",
       body: Record<string, unknown> = {},
