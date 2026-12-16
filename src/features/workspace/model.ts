@@ -191,6 +191,11 @@ export function workspaceRoute(parts: string[], method: string) {
     ["banks", ["GET"]],
     ["orgs", ["GET"]],
     [`orgs/${id}`, ["GET", "PATCH"]],
+    [`orgs/${id}/(members|roles|audit-logs)`, ["GET"]],
+    [`orgs/${id}/members/${id}`, ["PATCH"]],
+    [`orgs/${id}/invitations`, ["GET", "POST"]],
+    [`orgs/${id}/invitations/${id}`, ["DELETE"]],
+    [`orgs/${id}/audit-logs/[1-9][0-9]{0,18}`, ["GET"]],
     [
       `orgs/${id}/(accounts|journals|contacts|invoices|payments|bills|expenses|items|tax-rates)`,
       ["GET", "POST"],
@@ -238,6 +243,8 @@ export function isLiveWorkspacePath(path: string) {
     return true;
   return [
     "/dashboard/customers",
+    "/dashboard/administration/teams",
+    "/dashboard/administration/audit-logs",
     "/dashboard/invoicing",
     "/dashboard/reporting/receivables",
     "/dashboard/reporting/payables",

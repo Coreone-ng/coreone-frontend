@@ -51,7 +51,10 @@ export async function workspaceRequest<T>(
     });
   return data as T;
 }
-export function useResource<T>(path?: string) {
+export function useResource<T>(
+  path?: string,
+  load?: (path: string, signal: AbortSignal) => Promise<T>,
+) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!!path);
@@ -71,7 +74,10 @@ export function useResource<T>(path?: string) {
     }
     const abort = new AbortController();
     setLoading(true);
-    workspaceRequest<T>(path, { signal: abort.signal })
+    const request = load
+      ? load(path, abort.signal)
+      : workspaceRequest<T>(path, { signal: abort.signal });
+    request
       .then((value) => {
         if (mine === generation.current) setData(value);
       })
@@ -86,7 +92,7 @@ export function useResource<T>(path?: string) {
           setLoading(false);
       });
     return () => abort.abort();
-  }, [path, version, key]);
+  }, [path, version, key, load]);
   const current = stateKey === key;
   return {
     data: current ? data : undefined,

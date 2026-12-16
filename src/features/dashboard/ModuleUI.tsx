@@ -9,7 +9,7 @@ export function ModuleHeading({
   description,
   children,
 }: {
-  section: string;
+  section: ReactNode;
   title: string;
   description: string;
   children?: ReactNode;
@@ -81,15 +81,17 @@ export function RecordsTable({
   label,
   empty = "No data to show yet!",
   pagination = true,
+  pageSize = 8,
 }: {
   headers: string[];
   rows: { id: string; cells: ReactNode[]; actions?: RowAction[] }[];
   label: string;
   empty?: string;
   pagination?: boolean;
+  pageSize?: number;
 }) {
   const [page, setPage] = useState(1);
-  const pages = Math.max(1, Math.ceil(rows.length / 8));
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(page, pages);
   return (
     <Panel className={styles.tablePanel}>
@@ -111,7 +113,7 @@ export function RecordsTable({
           </thead>
           <tbody>
             {(pagination
-              ? rows.slice((current - 1) * 8, current * 8)
+              ? rows.slice((current - 1) * pageSize, current * pageSize)
               : rows
             ).map((row) => (
               <tr key={row.id}>

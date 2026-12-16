@@ -2,30 +2,67 @@
 import Link from "next/link";
 import { isLiveWorkspacePath } from "@/features/workspace/model";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { authRequest } from "@/features/auth/client";
 import { useWorkspace } from "./WorkspaceProvider";
-import { AppButton, Dialog, Icon, PendingDialog, Search } from "./components";
+import { AppButton, Dialog, Icon, Search } from "./components";
 import styles from "./Dashboard.module.css";
 
-const navigation = [
-  { label: "Dashboard", icon: "dashboard", href: "/dashboard" },
-  {
-    label: "Customers & Vendors",
-    icon: "customers",
-    href: "/dashboard/customers",
-  },
+type Destination = { label: string; href: string };
+const navigation: (Destination & {
+  icon: string;
+  children?: { label: string; href?: string }[];
+})[] = [
+  { label: "Overview", icon: "overview-idle", href: "/dashboard" },
+  { label: "Customers", icon: "customers", href: "/dashboard/customers" },
   {
     label: "Accounting",
     icon: "accounting",
     href: "/dashboard/bank-transactions",
+    children: [
+      { label: "Bank Transaction", href: "/dashboard/bank-transactions" },
+      { label: "Journal Entries", href: "/dashboard/journal-entries" },
+      { label: "General Ledger", href: "/dashboard/general-ledger" },
+      { label: "Chart of Accounts", href: "/dashboard/chart-of-accounts" },
+      { label: "Reconciliation", href: "/dashboard/reconciliation" },
+    ],
   },
   { label: "Invoicing", icon: "invoice", href: "/dashboard/invoicing" },
-  { label: "Expenses & Bills", icon: "expenses", href: "/dashboard/expenses" },
+  {
+    label: "Expenses & Bills",
+    icon: "expenses",
+    href: "/dashboard/expenses",
+    children: [
+      { label: "Expenses", href: "/dashboard/expenses/transactions" },
+      { label: "Bills", href: "/dashboard/expenses/bills" },
+      { label: "Vendors", href: "/dashboard/expenses/vendors" },
+    ],
+  },
   { label: "Reporting", icon: "reports", href: "/dashboard/reporting" },
-  { label: "Administration", icon: "administration" },
-  { label: "Settings", icon: "settings", href: "/dashboard/settings" },
+  {
+    label: "Administration",
+    icon: "administration",
+    href: "/dashboard/administration/teams",
+    children: [
+      { label: "Teams", href: "/dashboard/administration/teams" },
+      { label: "Accounting Firm" },
+      { label: "Audit Logs", href: "/dashboard/administration/audit-logs" },
+    ],
+  },
+  {
+    label: "Settings",
+    icon: "settings",
+    href: "/dashboard/settings",
+    children: [
+      { label: "My Account", href: "/dashboard/settings/account" },
+      { label: "Plan & Billing", href: "/dashboard/settings/billing" },
+      { label: "Security", href: "/dashboard/settings/security" },
+      { label: "Bank Integrations", href: "/dashboard/settings/banks" },
+      { label: "Preferences", href: "/dashboard/settings/preferences" },
+    ],
+  },
 ];
+
 export function DashboardShell({ children }: { children: ReactNode }) {
   const { snapshot, demo, selectOrganization } = useWorkspace();
   const user = snapshot.user!;
@@ -35,18 +72,39 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [search, setSearch] = useState("");
-  const [pending, setPending] = useState("");
   const [notification, setNotification] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [error, setError] = useState("");
-  const accounting = [
-    "bank-transactions",
-    "journal-entries",
-    "general-ledger",
-    "chart-of-accounts",
-    "reconciliation",
-  ].some((segment) => path.startsWith(`/dashboard/${segment}`));
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const accountMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      const menu = accountMenu.current;
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      )
+        menu.open = false;
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
+  const query = search.trim().toLowerCase();
+  const matches = (label: string) => label.toLowerCase().includes(query);
+  const visible = navigation.filter(
+    (item) =>
+      matches(item.label) ||
+      (item.href === "/dashboard/customers" && matches("Vendors")) ||
+      (item.href === "/dashboard" && matches("Dashboard")) ||
+      item.children?.some((child) => matches(child.label)),
+  );
+  const closeNavigation = () => {
+    setSearch("");
+    setMobileMenu(false);
+    setExpanded(null);
+  };
   const name = `${user.first_name} ${user.last_name}`.trim();
   async function logout() {
     if (loggingOut) return;
@@ -69,113 +127,84 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         placeholder="Search"
       />
       <nav aria-label="Workspace navigation" className={styles.nav}>
-        {navigation
-          .filter((item) =>
-            item.label.toLowerCase().includes(search.toLowerCase()),
-          )
-          .map((item) => {
-            const active =
-              item.href === "/dashboard"
-                ? path === item.href
-                : item.label === "Accounting"
-                  ? accounting
-                  : !!item.href && path.startsWith(item.href);
-            return (
-              <div key={item.label}>
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    title={collapsed ? item.label : undefined}
-                    aria-current={active ? "page" : undefined}
-                    className={`${styles.navItem} ${active ? styles.navActive : ""}`}
-                    onClick={() => setMobileMenu(false)}
-                  >
-                    <Icon
-                      name={
-                        item.label === "Reporting" && active
-                          ? "report-nav"
-                          : item.icon
-                      }
-                    />
-                    <span>{item.label}</span>
-                    {item.label === "Accounting" && (
-                      <b className={styles.chevron} aria-hidden="true">
-                        {accounting ? "⌃" : "⌄"}
-                      </b>
-                    )}
-                  </Link>
-                ) : (
+        {visible.map((item) => {
+          const active =
+            path === item.href ||
+            (item.href !== "/dashboard" && path.startsWith(item.href + "/")) ||
+            item.children?.some((child) => path === child.href);
+          const show = query
+            ? true
+            : expanded === null
+              ? active
+              : expanded === item.label;
+          const icon = active
+            ? ((
+                {
+                  "overview-idle": "overview-active",
+                  reports: "report-nav",
+                  administration: "admin-selected",
+                } as Record<string, string>
+              )[item.icon] ?? item.icon)
+            : item.icon;
+          return (
+            <div key={item.label}>
+              <div
+                className={`${styles.navItem} ${active ? styles.navActive : ""}`}
+              >
+                <Link
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  aria-current={active && !item.children ? "page" : undefined}
+                  onClick={closeNavigation}
+                >
+                  <Icon name={icon} />
+                  <span>{item.label}</span>
+                </Link>
+                {item.children && (
                   <button
-                    className={styles.navItem}
+                    className={styles.chevron}
+                    aria-expanded={!!show}
+                    aria-label={`${show ? "Collapse" : "Expand"} ${item.label}`}
                     onClick={() => {
-                      setPending(`${item.label} is coming next`);
-                      setMobileMenu(false);
+                      setSearch("");
+                      setExpanded(show ? "" : item.label);
                     }}
-                    title={`${item.label} — upcoming handoff`}
                   >
-                    <Icon name={item.icon} />
-                    <span>{item.label}</span>
-                    {[
-                      "Expenses & Bills",
-                      "Administration",
-                      "Settings",
-                    ].includes(item.label) && (
-                      <b className={styles.chevron} aria-hidden="true">
-                        ⌄
-                      </b>
-                    )}
+                    <Icon name="chevron-down" />
                   </button>
                 )}
-                {item.label === "Expenses & Bills" && active && (
-                  <div className={styles.subnav}>
-                    {[
-                      ["transactions", "Expenses"],
-                      ["bills", "Bills"],
-                      ["vendors", "Vendors"],
-                    ].map(([route, label]) => (
-                      <Link
-                        key={route}
-                        href={`/dashboard/expenses/${route}`}
-                        aria-current={
-                          path === `/dashboard/expenses/${route}`
-                            ? "page"
-                            : undefined
-                        }
-                        onClick={() => setMobileMenu(false)}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                {item.label === "Accounting" && accounting && (
-                  <div className={styles.subnav}>
-                    {[
-                      ["bank-transactions", "Bank Transaction"],
-                      ["journal-entries", "Journal Entries"],
-                      ["general-ledger", "General Ledger"],
-                      ["chart-of-accounts", "Chart of Accounts"],
-                      ["reconciliation", "Reconciliation"],
-                    ].map(([route, label]) => (
-                      <Link
-                        key={route}
-                        href={`/dashboard/${route}`}
-                        aria-current={
-                          path === `/dashboard/${route}` ? "page" : undefined
-                        }
-                        onClick={() => setMobileMenu(false)}
-                      >
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
               </div>
-            );
-          })}
-        {!navigation.some((item) =>
-          item.label.toLowerCase().includes(search.toLowerCase()),
-        ) && <p className={styles.muted}>No navigation matches.</p>}
+              {item.children && show && (
+                <div className={styles.subnav}>
+                  {item.children.map((child) =>
+                    child.href ? (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        aria-current={path === child.href ? "page" : undefined}
+                        onClick={closeNavigation}
+                      >
+                        {child.label}
+                      </Link>
+                    ) : (
+                      <span
+                        key={child.label}
+                        aria-disabled="true"
+                        title="Accounting firm access is not available yet"
+                      >
+                        {child.label}
+                      </span>
+                    ),
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {!visible.length && (
+          <p className={styles.muted}>No navigation matches.</p>
+        )}
       </nav>
     </>
   );
@@ -201,7 +230,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
           >
-            {collapsed ? "›" : "‹"}
+            <Icon name="collapse" />
           </button>
         </div>
         {nav}
@@ -223,7 +252,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className={styles.appBody}>
-        <header className={styles.topbar}>
+        <header
+          className={`${styles.topbar} ${path.startsWith("/dashboard/administration/") ? styles.adminHeader : ""}`}
+        >
           <button
             className={styles.mobileMenu}
             onClick={() => setMobileMenu(true)}
@@ -256,10 +287,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               </label>
             )}
             <div>
-              {name}
-              <span className={styles.samplePill}>
-                {live ? "• Live account data" : "• Demo financial data"}
-              </span>
+              <span>{name}</span>
+              {snapshot.organization?.role?.name && (
+                <span className={styles.samplePill}>
+                  • {snapshot.organization.role.name}
+                </span>
+              )}
+              {!live && <span className={styles.demoPill}>Demo data</span>}
             </div>
           </div>
           <div className={styles.headerActions}>
@@ -275,60 +309,72 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <Icon name="notification" />
               {!live && <span>10</span>}
             </button>
-            <details className={styles.accountMenu}>
+            <details
+              ref={accountMenu}
+              className={styles.accountMenu}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget &&
+                  !event.currentTarget.contains(event.relatedTarget)
+                )
+                  event.currentTarget.open = false;
+              }}
+            >
               <summary aria-label="Account menu">
                 <span className={styles.avatar}>
-                  <Icon name="user" />
+                  <Icon name="profile" />
                 </span>
-                <span aria-hidden="true">⌄</span>
+                <Icon name="chevron-down" />
               </summary>
               <div>
-                <strong>{name}</strong>
-                <span>{user.email}</span>
-                <button
-                  className={styles.textButton}
-                  onClick={() => router.push("/dashboard/settings/account")}
+                <div className={styles.menuIdentity}>
+                  <span className={styles.avatar}>
+                    <Icon name="profile" />
+                  </span>
+                  <span className={styles.identity}>
+                    <strong>{name}</strong>
+                    <small>{user.email}</small>
+                  </span>
+                </div>
+                <Link
+                  href="/dashboard/settings/account"
+                  onClick={() => {
+                    if (accountMenu.current) accountMenu.current.open = false;
+                  }}
                 >
+                  <Icon name="profile-view" />
                   View Profile
-                </button>
-                <AppButton
-                  variant="secondary"
+                </Link>
+                <button
+                  type="button"
                   disabled={loggingOut}
-                  onClick={() => setConfirmLogout(true)}
+                  onClick={() => {
+                    if (accountMenu.current) accountMenu.current.open = false;
+                    setConfirmLogout(true);
+                  }}
                 >
-                  {loggingOut ? "Signing out…" : "Sign out"}
-                </AppButton>
+                  <Icon name="profile-logout" />
+                  {loggingOut ? "Signing out…" : "Sign Out"}
+                </button>
               </div>
             </details>
           </div>
         </header>
         <main id="main-content" className={styles.main}>
-          <div className={styles.previewBanner}>
-            <span>
-              {live ? (
-                <>
-                  <strong>Live API data.</strong>{" "}
-                  {path.startsWith("/dashboard/reporting/")
-                    ? "This report reads your business records."
-                    : "Changes on this screen save to your account."}
-                </>
-              ) : (
-                <>
-                  <strong>Demo data.</strong> Financial records on this screen
-                  are samples and reset on refresh.
-                </>
-              )}{" "}
-              {snapshot.next_step === "create_business" && (
-                <>
-                  Your business is not set up yet.{" "}
-                  <Link href="/onboarding/account-type">Complete setup</Link>.
-                </>
-              )}
-            </span>
-            <button onClick={() => setPending("More flows are on the way")}>
-              What’s pending?
-            </button>
-          </div>
+          {snapshot.next_step === "create_business" && (
+            <div className={styles.previewBanner}>
+              <span>
+                Your business is not set up yet.{" "}
+                <Link href="/onboarding/account-type">Complete setup</Link>.
+              </span>
+            </div>
+          )}
           {error && (
             <p role="alert" className={styles.error}>
               {error}
@@ -347,37 +393,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {nav}
         </Dialog>
       )}
-      {pending === "More flows are on the way" ? (
-        <Dialog
-          title="More flows are on the way"
-          description="These flows are awaiting the next design handoff or live service integration."
-          onClose={() => setPending("")}
-        >
-          <ul className={styles.pendingList}>
-            <li>Individual profile saving and logo upload.</li>
-            <li>
-              Live invoice delivery, payment allocation, and note previews.
-            </li>
-            <li>
-              Expenses and administration implementation; live billing, security
-              banking, invoicing and remaining report services.
-            </li>
-            <li>
-              Live bank authorization, statement processing, and mobile pairing.
-            </li>
-            <li>Analytics, activity history, and notification destinations.</li>
-          </ul>
-          <p className={styles.small}>
-            Features marked Demo use sample records and do not submit accounting
-            data. API-backed screens save live changes.
-          </p>
-          <AppButton onClick={() => setPending("")}>Got it</AppButton>
-        </Dialog>
-      ) : (
-        pending && (
-          <PendingDialog title={pending} onClose={() => setPending("")} />
-        )
-      )}{" "}
       {confirmLogout && (
         <Dialog
           title="Logout Your Account?"

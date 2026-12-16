@@ -1,7 +1,7 @@
 "use client";
 import { ActionDialog, useWrite } from "./CommerceUI";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { validPassword } from "@/features/auth/model";
 import type { BusinessOptions } from "@/features/auth/business";
@@ -63,6 +63,120 @@ function Details({ items }: { items: [string, string | undefined | null][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+function LogoPreview() {
+  const { logoPreview, previewLogo } = useWorkspace();
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
+  async function preview(file?: File) {
+    if (!file) return;
+    const request = ++generation.current;
+    setError("");
+    if (
+      !["image/jpeg", "image/png", "image/svg+xml", "image/gif"].includes(
+        file.type,
+      )
+    ) {
+      setError("Choose an SVG, PNG, JPG or GIF image.");
+      return;
+    }
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+    try {
+      image.src = url;
+      await image.decode();
+      if (request !== generation.current) return;
+      if (image.naturalWidth > 800 || image.naturalHeight > 400) {
+        setError("Choose a logo no larger than 800 × 400 pixels.");
+        return;
+      }
+      previewLogo(file);
+    } catch {
+      if (request === generation.current)
+        setError("This image could not be opened.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  return (
+    <div className={ui.logoPreview}>
+      <p>Business logo (optional)</p>
+      <div>
+        <span>
+          {logoPreview && (
+            <img src={logoPreview} alt="Selected business logo" />
+          )}
+        </span>
+        <input
+          hidden
+          type="file"
+          ref={input}
+          accept="image/svg+xml,image/png,image/jpeg,image/gif"
+          aria-label="Business logo"
+          onChange={(e) => {
+            void preview(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          data-dragging={dragging}
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            void preview(e.dataTransfer.files[0]);
+          }}
+        >
+          <img
+            src="/assets/dashboard/upload-cloud.svg"
+            width={20}
+            height={20}
+            alt=""
+          />
+          <span>
+            <b>Click to upload</b> or drag and drop
+          </span>
+          <small>SVG, PNG, JPG or GIF (max. 800 × 400px)</small>
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      <p className={styles.small}>
+        Local invoice preview only. The logo clears on refresh and won’t appear
+        in emailed invoices or PDF downloads.
+      </p>
+      {logoPreview && (
+        <button
+          type="button"
+          className={styles.textButton}
+          onClick={() => {
+            generation.current++;
+            previewLogo();
+            setError("");
+          }}
+        >
+          Remove preview
+        </button>
+      )}
+    </div>
   );
 }
 function ProfileEdit({
@@ -195,6 +309,7 @@ function ProfileEdit({
                   ))}
                 </Select>
               ))}
+            <LogoPreview />
           </>
         )}
         {kind === "personal" && (
@@ -776,6 +891,14 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                         ))}
                       </div>
                     </Block>
+                    {org.data && (
+                      <Block
+                        title="Invoice Branding"
+                        description="Preview how your business logo will appear on an invoice."
+                      >
+                        <LogoPreview />
+                      </Block>
+                    )}
                     <Block title="Notifications">
                       <div className={ui.notificationChoices}>
                         {(
@@ -803,10 +926,6 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                         ))}
                       </div>
                     </Block>
-                    <p className={styles.inlineNotice}>
-                      Invoice branding and logo uploads are not available in the
-                      API.
-                    </p>
                     <AppButton type="submit" disabled={busy}>
                       {busy ? "Saving…" : "Save preferences"}
                     </AppButton>

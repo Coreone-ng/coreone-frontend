@@ -19,6 +19,8 @@ type Workspace = {
   demo: DemoState;
   setDemo: React.Dispatch<React.SetStateAction<DemoState>>;
   snapshot: Snapshot;
+  logoPreview?: string;
+  previewLogo: (file?: File) => void;
   refreshSession: () => Promise<void>;
   updateUser: (user: User) => void;
   selectOrganization: (id: string) => void;
@@ -39,6 +41,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [demo, setDemo] = useState(createDemoState);
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<Snapshot>();
+  // The API has no logo field. Never persist a preview or share it across businesses.
+  const [logo, setLogo] = useState<{ organization: string; url: string }>();
+  useEffect(
+    () => () => {
+      if (logo) URL.revokeObjectURL(logo.url);
+    },
+    [logo],
+  );
   const [error, setError] = useState("");
   const selectedOrganization = useRef("");
   const [contacts, setContacts] = useState(() =>
@@ -115,6 +125,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         demo,
         setDemo,
         snapshot,
+        logoPreview:
+          logo?.organization === snapshot.organization?.id
+            ? logo?.url
+            : undefined,
+        previewLogo: (file) => {
+          const organization = snapshot.organization?.id;
+          setLogo(
+            file && organization
+              ? { organization, url: URL.createObjectURL(file) }
+              : undefined,
+          );
+        },
         refreshSession: check,
         updateUser: (user) =>
           setSnapshot((current) => (current ? { ...current, user } : current)),

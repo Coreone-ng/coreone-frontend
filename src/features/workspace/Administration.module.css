@@ -1,0 +1,339 @@
+.admin {
+  min-width: 0;
+}
+.back,
+.filters > button,
+.metrics > button {
+  display: none;
+}
+.admin > div > div > button img {
+  filter: none;
+  width: 24px;
+  height: 24px;
+}
+.metrics {
+  margin: 0 0 20px;
+}
+.metrics > section {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.metrics p {
+  color: var(--app-ink);
+}
+.metrics p img,
+.withIcon > img {
+  width: 20px;
+  height: 20px;
+}
+.metrics strong {
+  font-size: 24px;
+}
+.filters {
+  padding: 20px 22px;
+  margin: 0 0 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.filters > label {
+  flex: 1;
+  max-width: 515px;
+  min-width: min(190px, 100%);
+  border-color: transparent;
+  min-height: 56px;
+}
+.filters > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.date {
+  position: relative;
+}
+.date input:not(:focus) + span {
+  position: absolute;
+  inset: 1px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  background: var(--app-panel) url("/assets/dashboard/chevron-down.svg") right
+    10px center / 18px no-repeat;
+  pointer-events: none;
+}
+.date input:focus + span {
+  display: none;
+}
+.admin .filters select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("/assets/dashboard/chevron-down.svg");
+  background-position: right 10px center;
+  background-size: 18px;
+  background-repeat: no-repeat;
+}
+@media (min-width: 801px) {
+  .admin .auditInvite {
+    background: #dcfae6;
+    color: #027a48;
+  }
+  .admin .auditInvite::before {
+    content: "+";
+    font-size: 18px;
+    line-height: 1;
+  }
+  .admin .auditInvite img {
+    display: none;
+  }
+}
+.filters select,
+.filters > button,
+.filters input[type="date"] {
+  font: inherit;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--app-ink);
+  background: var(--app-panel);
+  max-width: 180px;
+  min-width: 104px;
+}
+.admin table th {
+  padding: 14px 20px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+.admin table td {
+  height: 72px;
+  color: var(--app-ink);
+}
+.admin table button {
+  color: inherit;
+}
+.admin table td:last-child button {
+  color: #00867c;
+}
+.badge {
+  display: inline-block;
+  white-space: nowrap;
+  border-radius: 20px;
+  background: #ecfdf3;
+  color: #027a48;
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.badge[data-value="team"] {
+  color: #175cd3;
+  background: #eff8ff;
+}
+.badge[data-value="pending invite"] {
+  color: #b54708;
+  background: #fffaeb;
+}
+.badge[data-value="inactive"] {
+  color: #475467;
+  background: #f2f4f7;
+}
+.badge[data-value="blocked"] {
+  color: #b42318;
+  background: #fef3f2;
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: clamp(50px, 10vw, 155px) 16px;
+  text-align: center;
+}
+.empty img {
+  width: 199px;
+  height: 133px;
+  max-width: 100%;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 20px 0 36px;
+}
+.details dt {
+  color: #667085;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.details dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  color: #344054;
+  font-size: 16px;
+}
+.editor .withIcon {
+  position: relative;
+  margin-bottom: 22px;
+}
+.withIcon > img {
+  position: absolute;
+  bottom: 18px;
+  left: 14px;
+}
+.editor .withIcon input {
+  padding-left: 42px;
+}
+.editor :is(input, select) {
+  width: 100%;
+  border-color: transparent;
+  min-height: 56px;
+  background: #f7f7f7;
+  font-size: 16px;
+}
+.block {
+  background: #fee4e2;
+  color: #b42318;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 30px;
+  border: 0;
+  margin: 12px 0;
+}
+.role {
+  padding: 16px;
+  background: #ecfdff;
+  border-radius: 12px;
+  color: #101828;
+  margin-top: 22px;
+  line-height: 1.5;
+}
+.role h3 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+.role p {
+  color: #475467;
+}
+.role h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  margin: 20px 0 10px;
+}
+.role ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.role li {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  color: #344054;
+}
+.role img {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+@media (max-width: 1120px) {
+  .metrics > section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics > section > div:nth-child(even) {
+    border-right: 0;
+  }
+  .filters > label {
+    max-width: none;
+  }
+}
+@media (max-width: 800px) {
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-bottom: 16px;
+  }
+  .admin > div > div:has(> h1) + div,
+  .admin > div > div:has(> h1) + div > button {
+    width: 100%;
+  }
+  .metrics {
+    border-radius: 12px;
+    background: var(--app-panel);
+    padding-bottom: 22px;
+    margin-bottom: 32px;
+  }
+  .metrics > section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px;
+  }
+  .admin .metrics > section > div {
+    border: 0;
+    border-bottom: 1px solid #eaecf0;
+    padding: 0 0 24px;
+  }
+  .metrics[data-expanded="false"] > section > div:nth-child(n + 3) {
+    display: none;
+  }
+  .metrics > button {
+    display: block;
+    margin: auto;
+    padding: 6px 16px;
+    border: 0;
+    background: #f2f4f7;
+    color: #344054;
+    border-radius: 40px;
+  }
+  .filters {
+    padding: 16px;
+    gap: 16px;
+  }
+  .filters > label {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+  .filters > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .filters > button img {
+    width: 20px;
+    height: 20px;
+  }
+  .filters > div {
+    width: 100%;
+  }
+  .filters > div[data-expanded="false"] {
+    display: none;
+  }
+  .filters select,
+  .date,
+  .filters > button,
+  .filters input[type="date"] {
+    width: 100%;
+    max-width: none;
+  }
+  .details {
+    gap: 20px 14px;
+  }
+  .details dd {
+    font-size: 14px;
+  }
+}
+@media (max-width: 440px) {
+  .role ul {
+    grid-template-columns: 1fr;
+  }
+}

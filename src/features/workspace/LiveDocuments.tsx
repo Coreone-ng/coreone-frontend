@@ -719,7 +719,14 @@ export function DocumentList({
   contactId?: string;
 }) {
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() =>
+    kind === "invoices" &&
+    !contactId &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("status") === "overdue"
+      ? "overdue"
+      : "",
+  );
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -874,7 +881,7 @@ export function DocumentList({
         >
           <option value="">All statuses</option>
           {(kind === "invoices"
-            ? ["draft", "issued", "partially_paid", "paid", "void"]
+            ? ["draft", "issued", "partially_paid", "overdue", "paid", "void"]
             : kind === "bills"
               ? ["draft", "open", "partially_paid", "paid", "void"]
               : ["draft", "pending", "paid", "void"]
@@ -997,7 +1004,7 @@ function DocumentDetail({
   onEdit: (doc: Document) => void;
 }) {
   const resource = useResource<Document>(`orgs/${orgId}/${kind}/${id}`);
-  const { snapshot } = useWorkspace();
+  const { snapshot, logoPreview } = useWorkspace();
   const [action, setAction] = useState("");
   const [notice, setNotice] = useState("");
   const [link, setLink] = useState("");
@@ -1048,7 +1055,14 @@ function DocumentDetail({
         <ResourceState {...resource} />
         {doc && (
           <>
+            {kind === "invoices" && logoPreview && (
+              <p className={styles.small}>
+                Logo preview only. Downloads and sent invoices use the saved
+                business details.
+              </p>
+            )}
             <DocumentPaper
+              logoPreview={kind === "invoices" ? logoPreview : undefined}
               document={doc}
               business={{
                 name: snapshot.organization?.legal_name || "Business",

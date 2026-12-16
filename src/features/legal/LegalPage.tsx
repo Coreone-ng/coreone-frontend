@@ -2,6 +2,7 @@ import { MarketingPage } from "@/components/layout/MarketingPage/MarketingPage";
 import { SectionNavigation } from "@/components/ui/SectionNavigation/SectionNavigation";
 import { LegalPageLinks } from "./LegalPageLinks";
 import styles from "./LegalPage.module.css";
+import layout from "@/components/layout/MarketingPage/MarketingPage.module.css";
 
 type LegalDocument = {
   title: string;
@@ -17,7 +18,7 @@ type LegalDocument = {
 export function LegalPage({ document }: { document: LegalDocument }) {
   return (
     <MarketingPage>
-      <header className={styles.intro}>
+      <header className={`${styles.intro} ${layout.pattern}`}>
         <div className={styles.container}>
           <span className={styles.badge}>Legal</span>
           <h1>{document.title}</h1>

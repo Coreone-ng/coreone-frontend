@@ -78,12 +78,9 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     const focus = document.activeElement;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     dialog?.showModal();
     return () => {
       dialog?.close();
-      document.body.style.overflow = previous;
       if (focus instanceof HTMLElement && focus.isConnected) focus.focus();
     };
   }, []);

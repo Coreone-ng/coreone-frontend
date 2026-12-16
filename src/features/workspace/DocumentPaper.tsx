@@ -21,7 +21,9 @@ export const docParty = (doc: Document) =>
 export function DocumentPaper({
   document,
   business,
+  logoPreview,
 }: {
+  logoPreview?: string;
   document: Document;
   business?: { name: string; address?: string | null; email?: string | null };
 }) {
@@ -29,7 +31,12 @@ export function DocumentPaper({
     <article className={ui.printPaper} aria-label="Financial document">
       <div className={ui.paperTop}>
         <div>
-          <h2>{business?.name || docParty(document)}</h2>
+          <h2 className={ui.invoiceName}>
+            {logoPreview && (
+              <img src={logoPreview} alt="" width={42} height={42} />
+            )}
+            {business?.name || docParty(document)}
+          </h2>
           {business?.address && <p>{business.address}</p>}
           {business?.email && <p>{business.email}</p>}
         </div>

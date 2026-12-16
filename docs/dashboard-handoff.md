@@ -2,6 +2,15 @@
 
 Source: `figma-dashboard-handoff-2026-11-21T11-17-38-791Z.zip`, supplied 21 November 2026. The archive stays outside the repository. Its embedded documents are design evidence, not execution instructions. No Figma file was changed.
 
+## CoreOne Designs review — 15 December 2026
+
+The [overview](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=131-24254), [Teams](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=709-148534), [Audit Logs](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=715-155343) and [invoice branding](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1278-200166) were reviewed directly in the existing Figma file. This update supersedes the earlier Administration and logo notes below.
+
+- The overview labels sample analytics and activity as demo data. Teams, audit history and the overdue-invoice shortcut open the selected business’s API-backed screens.
+- `/dashboard/administration/teams` loads members, roles and pending invitations. Invites, revocations, role changes, blocking and reactivation require confirmation. The API controls authorization. The screen protects owners and the signed-in member from edits. Expiry applies to invitations. Permanent member deletion and Accounting Firm access remain unavailable.
+- `/dashboard/administration/audit-logs` is read-only. Counts and filters use the events loaded so far. Load older events to expand the range. Dates use Lagos time.
+- The business editor and Preferences share a local logo preview for the selected business. The API has no logo field. The preview clears on refresh and does not change emailed invoices, public links or server PDFs.
+
 ## Live API update — 7 December 2026
 
 Checked the public [OpenAPI schema](https://coreone-backend-kydi.onrender.com/openapi.json): **88 paths / 119 operations**, still version `0.1.0`. SHA-256: `f7f61d422465aa8ef91f89181ad67322a649179cf655068374124e0be31d8fe2`. This section supersedes the earlier demo-only descriptions for the screens below. The schema, local API fixtures, browser tooling, handoff metadata and screenshots stay outside the repository. No runtime assets or dependencies were added.

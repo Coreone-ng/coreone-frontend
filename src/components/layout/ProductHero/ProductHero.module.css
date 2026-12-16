@@ -82,6 +82,36 @@
   .features .container {
     width: calc(100% - 32px);
   }
+  .features {
+    padding-block: 64px 83px;
+  }
+  .features .badge {
+    font-size: 12px;
+  }
+  .hero.features h1 {
+    color: #161443;
+    font-size: clamp(36px, 12vw, 48px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
+    text-wrap: balance;
+  }
+  .features .underline {
+    width: min(100%, 343px);
+    height: 16px;
+    margin-block: 16px;
+  }
+  .features .description {
+    line-height: 30px;
+  }
+  .features .actions {
+    margin-top: 20px;
+  }
+  .features .actions > :is(a, button) {
+    min-height: 44px;
+    padding-block: 9px;
+    font-size: 15px;
+  }
   .hero h1 {
     font-size: clamp(40px, 9vw, 56px);
     line-height: 1.05;

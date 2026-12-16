@@ -70,9 +70,39 @@ test("same-origin proxy only exposes supported methods and paths", () => {
     "/v1/me/totp/setup",
   );
   assert.equal(workspaceRoute(["me", "totp", "other"], "POST"), null);
-  assert.equal(workspaceRoute(["orgs", id, "invitations"], "POST"), null);
+  assert.equal(workspaceRoute(["orgs", id, "roles"], "POST"), null);
   assert.equal(workspaceRoute(["https:", "evil.test"], "GET"), null);
   assert.equal(workspaceRoute(["orgs", id, "accounts"], "DELETE"), null);
+});
+test("administration limits team changes and keeps audit history read-only", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const route = (path, method) =>
+    workspaceRoute(["orgs", id, ...path.split("/")], method);
+  for (const [path, method] of [
+    ["members", "GET"],
+    ["roles", "GET"],
+    ["invitations", "GET"],
+    ["invitations", "POST"],
+    [`members/${id}`, "PATCH"],
+    [`invitations/${id}`, "DELETE"],
+    ["audit-logs", "GET"],
+    ["audit-logs/42", "GET"],
+  ])
+    assert.equal(route(path, method), `/v1/orgs/${id}/${path}`);
+  for (const [path, method] of [
+    ["members", "POST"],
+    [`members/${id}`, "DELETE"],
+    [`roles/${id}`, "PATCH"],
+    ["members/me", "PATCH"],
+    ["invitations/42", "DELETE"],
+    ["audit-logs", "POST"],
+    ["audit-logs/42", "DELETE"],
+    ["audit-logs/-1", "GET"],
+    ["audit-logs/../roles", "GET"],
+  ])
+    assert.equal(route(path, method), null);
+  assert(isLiveWorkspacePath("/dashboard/administration/teams"));
+  assert(isLiveWorkspacePath("/dashboard/administration/audit-logs"));
 });
 test("live labels identify connected pages and keep unsupported financial screens in demo mode", () => {
   assert(isLiveWorkspacePath("/dashboard/reporting/trial-balance"));

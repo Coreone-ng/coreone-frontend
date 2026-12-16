@@ -104,25 +104,25 @@
 }
 @media (max-width: 767px) {
   .intro {
-    padding: 56px 0;
-    background-image:
-      linear-gradient(to right, #f4f4f5 1px, transparent 1px),
-      linear-gradient(to top, #f4f4f5 1px, transparent 1px);
-    background-size: 80px 80px;
-    background-position: center bottom -6px;
+    padding: 64px 0 56px;
   }
   .container,
   .grid {
     width: calc(100% - 32px);
   }
   .intro h1 {
-    font-size: 44px;
-    line-height: 1.05;
-    letter-spacing: -1px;
+    color: #161443;
+    font-size: clamp(36px, 12vw, 48px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
   }
   .description {
-    font-size: 17px;
+    margin-top: 16px;
     white-space: normal;
+  }
+  .updated {
+    margin-top: 24px;
   }
   .pages {
     margin-top: 32px;
@@ -171,8 +171,8 @@
     margin-top: 16px;
   }
   .text {
-    font-size: 16px;
-    line-height: 27px;
+    font-size: 15px;
+    line-height: 26px;
   }
   .section + .section {
     margin-top: 40px;
