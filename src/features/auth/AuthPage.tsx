@@ -253,6 +253,8 @@ export function AuthPage({
   const [loading, setLoading] = useState(!invitation);
   const preview = invitation?.preview;
   const names = preview && invitationNames(preview.full_name);
+  const [inviteReady, setInviteReady] = useState(false);
+  const invitedSignup = !!invitation && mode === "setup";
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [message, setMessage] = useState("");
@@ -389,6 +391,7 @@ export function AuthPage({
   const form = (children: ReactNode, submit: (values: FormData) => void) => (
     <form
       noValidate
+      onChange={invitedSignup ? event => setInviteReady(event.currentTarget.checkValidity()) : undefined}
       onSubmit={(event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!busy) submit(new FormData(event.currentTarget));
@@ -402,7 +405,7 @@ export function AuthPage({
     <Button
       type="submit"
       className={styles.submit}
-      disabled={busy || now < retryAt}
+      disabled={busy || now < retryAt || (invitedSignup && !inviteReady)}
     >
       {busy ? pendingLabel : label}
     </Button>
@@ -503,6 +506,7 @@ export function AuthPage({
               .then((data) => {
                 setSnapshot(data);
                 setMessage("");
+                if (invitation) invitation.navigate(destination(data), data);
               })
               .catch((error) => setMessage(error.message))
               .finally(() => setLoading(false));
@@ -602,6 +606,7 @@ export function AuthPage({
                 <input
                   type="checkbox"
                   name="accept_terms"
+                  required={invitedSignup}
                   aria-invalid={!!errors.accept_terms}
                   aria-describedby={
                     errors.accept_terms ? "terms-error" : undefined

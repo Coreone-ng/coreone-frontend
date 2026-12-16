@@ -43,7 +43,7 @@ export function invitationStep(session: Snapshot, email: string, path = "") {
   }
   if (session.pending && !sameEmail(session.pending.email, email))
     return "different-account";
-  if (session.user) return "verify";
+  if (session.user || (session.pending && path === "/setup")) return "verify";
   if (path === "/sign-in/totp" && !session.totp) return "sign-in";
   return screens[path] ?? (session.pending ? "verify" : "setup");
 }

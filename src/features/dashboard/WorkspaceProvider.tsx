@@ -78,9 +78,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const requested =
           selectedOrganization.current ||
           new URLSearchParams(window.location.search).get("organization");
-        data.organization =
-          data.organizations.find((org) => org.id === requested) ||
-          data.organizations[0];
+        const match = data.organizations.find((org) => org.id === requested);
+        if (requested && !selectedOrganization.current && !match) {
+          setError("The invited business isn’t available in this account yet. Please retry.");
+          return;
+        }
+        data.organization = match || data.organizations[0];
         selectedOrganization.current = data.organization.id;
       }
       setSnapshot(data);

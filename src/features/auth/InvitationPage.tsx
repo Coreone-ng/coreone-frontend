@@ -141,7 +141,12 @@ export function InvitationPage({ token }: { token: string }) {
       ) {
         // Another tab may have changed the session. Never retry acceptance automatically.
         try {
-          navigate("/sign-in", await loadSession());
+          const refreshed = await loadSession();
+          if (invitationStep(refreshed, preview.email) === step) {
+            setState(failure(error));
+          } else {
+            navigate("/sign-in", refreshed);
+          }
         } catch (sessionError) {
           setState(failure(sessionError));
         }
