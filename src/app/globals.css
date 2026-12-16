@@ -32,6 +32,32 @@ a {
 button:disabled {
   cursor: not-allowed;
 }
+button[aria-busy="true"] {
+  cursor: progress;
+  column-gap: 0;
+}
+button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-end: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button[aria-busy="true"]::before {
+    animation: busy-spin 750ms linear infinite;
+  }
+}
+@keyframes busy-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 img {
   display: block;
 }

@@ -70,7 +70,11 @@ function Payout({ orgId }: { orgId: string }) {
         ))}
       </nav>
       <LiveNotice />
-      <ResourceState {...resource} />
+      <ResourceState
+        {...resource}
+        variant="details"
+        label="Loading payout details"
+      />
       {resource.data && (
         <Panel className={ui.settingsContent}>
           <h2>Online payment payouts</h2>
@@ -88,8 +92,7 @@ function Payout({ orgId }: { orgId: string }) {
             transaction syncing, statement import and bank linking are not
             provided by this API.
           </p>
-          <ResourceState {...banks} />
-          <ResourceState {...accounts} />
+          <ResourceState {...banks} variant="progress" label="Loading banks" />
           <Select
             label="Payout Bank"
             value={bank}
@@ -122,6 +125,11 @@ function Payout({ orgId }: { orgId: string }) {
             value={resolved?.account_name || ""}
             readOnly
           />
+          <ResourceState
+            {...accounts}
+            variant="progress"
+            label="Loading payout accounts"
+          />
           <Select
             label="Settlement Ledger Account"
             value={ledger}
@@ -144,6 +152,7 @@ function Payout({ orgId }: { orgId: string }) {
           <div className={styles.dialogActions}>
             <AppButton
               variant="secondary"
+              aria-busy={busy}
               disabled={busy || !bank || !/^\d{10}$/.test(number)}
               onClick={async () => {
                 setBusy(true);

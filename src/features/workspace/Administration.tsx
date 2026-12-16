@@ -337,7 +337,11 @@ function MemberDrawer({
             ) : (
               <h3>Edit team role</h3>
             )}
-            <ResourceState {...roles} />
+            <ResourceState
+              {...roles}
+              variant="progress"
+              label="Loading roles"
+            />
             {roles.data && (
               <Select
                 label="Role"
@@ -468,11 +472,21 @@ function Teams({ base, open }: { base: string; open: (p?: Person) => void }) {
   );
   return (
     <>
-      <ResourceState {...members} />
+      <ResourceState
+        {...members}
+        variant="report"
+        label="Loading team members"
+      />
       {invites.error && (
         <p className={styles.small}>Pending invitations could not be loaded.</p>
       )}
-      <ResourceState {...invites} />
+      {(members.data || invites.error) && (
+        <ResourceState
+          {...invites}
+          variant="progress"
+          label="Loading pending invitations"
+        />
+      )}
       {members.data && (
         <>
           <Metrics
@@ -512,7 +526,8 @@ function Teams({ base, open }: { base: string; open: (p?: Person) => void }) {
               onChange={setDate}
             />
           </FilterBar>
-          {!people.length && !invites.loading && !invites.error ? (
+          {!results.length && invites.loading ? null : !people.length &&
+            !invites.error ? (
             <Panel className={ui.empty}>
               <Icon name="team-empty" />
               <p>Invite your team to collaborate and manage admin together.</p>
@@ -577,7 +592,11 @@ function EventDetails({
   const entry = result.data;
   return (
     <Dialog drawer sample={false} title="Audit Log Details" onClose={close}>
-      <ResourceState {...result} />
+      <ResourceState
+        {...result}
+        variant="details"
+        label="Loading event details"
+      />
       {entry && (
         <>
           <h3>Event Summary</h3>
@@ -671,7 +690,7 @@ function AuditLogs({ base }: { base: string }) {
   );
   return (
     <>
-      <ResourceState {...logs} />
+      <ResourceState {...logs} variant="report" label="Loading audit logs" />
       {logs.data && (
         <>
           <Metrics
@@ -695,6 +714,7 @@ function AuditLogs({ base }: { base: string }) {
                 <button
                   type="button"
                   className={styles.textButton}
+                  aria-busy={loading}
                   disabled={loading}
                   onClick={older}
                 >

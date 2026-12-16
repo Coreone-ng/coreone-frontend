@@ -182,7 +182,11 @@ export function PaymentEditor({
           </option>
         ))}
       </Select>
-      <ResourceState {...accounts} />
+      <ResourceState
+        {...accounts}
+        variant="progress"
+        label="Loading payment accounts"
+      />
       <Select label="Payment Account" name="account_id">
         <option value="">API default cash / bank account</option>
         {accounts.data?.data
@@ -256,7 +260,7 @@ export function PaymentList({
         <option value="in">Received</option>
         <option value="out">Paid</option>
       </Select>
-      <ResourceState {...list} />
+      <ResourceState {...list} variant="table" label="Loading payments" />
       {list.data && (
         <RecordsTable
           pagination={false}

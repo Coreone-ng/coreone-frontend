@@ -1,5 +1,6 @@
 "use client";
 
+import { Loading } from "@/components/ui/Loading/Loading";
 import {
   useEffect,
   useId,
@@ -255,7 +256,11 @@ export function AuthPage({
   const names = preview && invitationNames(preview.full_name);
   const [inviteReady, setInviteReady] = useState(false);
   const invitedSignup = !!invitation && mode === "setup";
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<string>();
+  const busy = !!busyAction;
+  const resending =
+    busyAction === "send-code" ||
+    (mode === "reset-verify" && busyAction === "forgot-password");
   const locked = useRef(false);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -333,7 +338,7 @@ export function AuthPage({
     if (locked.current) return;
     let accepted = false;
     locked.current = true;
-    setBusy(true);
+    setBusyAction(action);
     setMessage("");
     setErrors({});
     setNotice("");
@@ -364,7 +369,7 @@ export function AuthPage({
       } else setMessage("We couldn’t complete this request. Please try again.");
     } finally {
       locked.current = false;
-      setBusy(false);
+      setBusyAction(undefined);
     }
   }
   const authLink = (href: string, label: string, className?: string) =>
@@ -409,9 +414,10 @@ export function AuthPage({
     <Button
       type="submit"
       className={styles.submit}
+      aria-busy={busy && !resending}
       disabled={busy || now < retryAt || (invitedSignup && !inviteReady)}
     >
-      {busy ? pendingLabel : label}
+      {busy && !resending ? pendingLabel : label}
     </Button>
   );
   const emailField = (
@@ -492,8 +498,17 @@ export function AuthPage({
       (mode === "reset-done" && !snapshot.resetDone) ||
       (mode === "complete" && !snapshot.user));
   let content: ReactNode;
-  if (redirecting) content = <p role="status">Taking you to the next step…</p>;
-  else if (loading) content = <p role="status">Loading your account…</p>;
+  if (redirecting)
+    content = (
+      <Loading variant="progress" label="Taking you to the next step" />
+    );
+  else if (loading)
+    content = (
+      <Loading
+        variant={mode === "sign-in" || mode === "setup" ? "form" : "progress"}
+        label="Loading your account"
+      />
+    );
   else if (!snapshot)
     content = (
       <>
@@ -916,6 +931,7 @@ export function AuthPage({
             <p>Didn’t receive the code?</p>
             <button
               type="button"
+              aria-busy={resending}
               disabled={busy || seconds > 0}
               onClick={() =>
                 run(
@@ -924,7 +940,11 @@ export function AuthPage({
                 )
               }
             >
-              {seconds > 0 ? `Resend in ${seconds}s` : "Resend code"}
+              {resending
+                ? "Sending code…"
+                : seconds > 0
+                  ? `Resend in ${seconds}s`
+                  : "Resend code"}
             </button>
           </div>
         )}

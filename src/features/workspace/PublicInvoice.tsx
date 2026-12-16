@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "@/components/ui/Loading/Loading";
 import { useEffect, useState } from "react";
 import { AppButton, Field } from "@/features/dashboard/components";
 import type { ApiPublicInvoice } from "./commerce-model";
@@ -40,7 +41,9 @@ export function PublicInvoice({ token }: { token: string }) {
       style={{ maxWidth: 1000, margin: "auto", padding: "32px 16px" }}
     >
       <p>CoreOne · Shared invoice</p>
-      {!data && !error && <p role="status">Loading invoice…</p>}
+      {!data && !error && (
+        <Loading variant="document" label="Loading invoice" />
+      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}
@@ -112,7 +115,11 @@ export function PublicInvoice({ token }: { token: string }) {
                 type="email"
                 maxLength={254}
               />
-              <AppButton type="submit" disabled={busy || !!checkout}>
+              <AppButton
+                type="submit"
+                aria-busy={busy}
+                disabled={busy || !!checkout}
+              >
                 {busy ? "Preparing checkout…" : "Pay Now"}
               </AppButton>
             </form>

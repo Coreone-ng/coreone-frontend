@@ -91,6 +91,7 @@ export function AttachmentUpload({
       <AppButton
         type="button"
         variant="secondary"
+        aria-busy={busy}
         disabled={busy || items.length >= 20}
         onClick={() => input.current?.click()}
       >

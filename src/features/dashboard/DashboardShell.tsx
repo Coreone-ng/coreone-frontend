@@ -353,6 +353,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 </Link>
                 <button
                   type="button"
+                  aria-busy={loggingOut}
                   disabled={loggingOut}
                   onClick={() => {
                     if (accountMenu.current) accountMenu.current.open = false;
@@ -413,6 +414,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <AppButton
               variant="danger"
               className={styles.logoutConfirmAction}
+              aria-busy={loggingOut}
               disabled={loggingOut}
               onClick={logout}
             >

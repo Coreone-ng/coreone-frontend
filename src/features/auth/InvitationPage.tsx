@@ -1,5 +1,6 @@
 "use client";
 
+import { Loading } from "@/components/ui/Loading/Loading";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button/Button";
@@ -68,9 +69,7 @@ export function InvitationPage({ token }: { token: string }) {
   if (state.kind === "loading")
     return (
       <AuthShell invited setup={false} mode="complete" step={0}>
-        <p className={styles.destination} role="status">
-          Checking your invitation…
-        </p>
+        <Loading variant="progress" label="Checking your invitation" />
       </AuthShell>
     );
   if (state.kind === "error") {
@@ -174,7 +173,12 @@ export function InvitationPage({ token }: { token: string }) {
             : `This invitation to ${preview.organization_name} is for ${preview.email}. ${session.user ? "Sign out" : "Leave the current verification"} to continue with that email.`}
         </p>
       </div>
-      <Button className={styles.submit} disabled={busy} onClick={proceed}>
+      <Button
+        className={styles.submit}
+        aria-busy={busy}
+        disabled={busy}
+        onClick={proceed}
+      >
         {busy
           ? "Please wait…"
           : accepting

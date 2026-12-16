@@ -148,7 +148,11 @@ function Report({
             />
           </div>
           {invalid && <p role="alert">Choose a valid date range.</p>}
-          <ResourceState {...summary} />
+          <ResourceState
+            {...summary}
+            variant="report"
+            label="Loading expense summary"
+          />
           {costs && (
             <>
               <SummaryCards
@@ -194,7 +198,11 @@ function Report({
             value={q}
             onChange={(value) => setQ(value.slice(0, 100))}
           />
-          <ResourceState {...result} />
+          <ResourceState
+            {...result}
+            variant="report"
+            label="Loading ageing report"
+          />
           {data && (
             <>
               <p>

@@ -276,7 +276,11 @@ function ProfileEdit({
         ))}
         {kind === "business" && (
           <>
-            <ResourceState {...options} />
+            <ResourceState
+              {...options}
+              variant="progress"
+              label="Loading business options"
+            />
             {options.data &&
               (
                 [
@@ -323,6 +327,7 @@ function ProfileEdit({
           </AppButton>
           <AppButton
             type="submit"
+            aria-busy={busy}
             disabled={busy || (kind === "business" && !options.data)}
           >
             {busy ? "Saving…" : "Save changes"}
@@ -387,6 +392,7 @@ function SecurityDialog({
             code.
           </p>
           <AppButton
+            aria-busy={busy}
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -539,7 +545,7 @@ function SecurityDialog({
             <AppButton variant="secondary" disabled={busy} onClick={onClose}>
               Cancel
             </AppButton>
-            <AppButton type="submit" disabled={busy}>
+            <AppButton type="submit" aria-busy={busy} disabled={busy}>
               {busy
                 ? "Saving…"
                 : kind === "password"
@@ -629,7 +635,11 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
           ))}
         </nav>
         <Panel className={ui.settingsContent}>
-          <ResourceState {...profile} />
+          <ResourceState
+            {...profile}
+            variant="details"
+            label="Loading profile"
+          />
           {notice && (
             <p role="status" className={styles.inlineNotice}>
               {notice}
@@ -683,7 +693,11 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                     <NoBusiness />
                   ) : (
                     <>
-                      <ResourceState {...org} />
+                      <ResourceState
+                        {...org}
+                        variant="details"
+                        label="Loading business details"
+                      />
                       {org.data && (
                         <>
                           <Block
@@ -790,7 +804,11 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                       </AppButton>
                     }
                   >
-                    <ResourceState {...sessions} />
+                    <ResourceState
+                      {...sessions}
+                      variant="table"
+                      label="Loading active sessions"
+                    />
                     {sessions.data && (
                       <RecordsTable
                         label="Active account sessions"
@@ -926,7 +944,7 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                         ))}
                       </div>
                     </Block>
-                    <AppButton type="submit" disabled={busy}>
+                    <AppButton type="submit" aria-busy={busy} disabled={busy}>
                       {busy ? "Saving…" : "Save preferences"}
                     </AppButton>
                   </form>
@@ -994,6 +1012,7 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
             </AppButton>
             <AppButton
               variant="danger"
+              aria-busy={busy}
               disabled={busy}
               onClick={async () => {
                 setBusy(true);

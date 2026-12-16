@@ -1,3 +1,4 @@
+import { Loading } from "@/components/ui/Loading/Loading";
 import { Suspense } from "react";
 import { LiveContactDetails } from "@/features/workspace/LiveContacts";
 export default async function Page({
@@ -7,7 +8,7 @@ export default async function Page({
 }) {
   const { id } = await params;
   return (
-    <Suspense fallback={<p>Loading customer…</p>}>
+    <Suspense fallback={<Loading variant="details" label="Loading customer" />}>
       <LiveContactDetails id={id} />
     </Suspense>
   );

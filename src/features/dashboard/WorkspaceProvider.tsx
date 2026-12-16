@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "@/components/ui/Loading/Loading";
 import {
   createContext,
   useCallback,
@@ -107,7 +108,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
     };
   }, [check]);
-  if (!snapshot?.user || error)
+  if (error)
     return (
       <main id="main-content" className={styles.sessionGate}>
         <img
@@ -116,15 +117,42 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           height="30"
           alt="CoreOne"
         />
-        <p role={error ? "alert" : "status"}>
-          {error || "Checking your account…"}
-        </p>
-        {error && (
-          <button className={styles.button} onClick={() => void check()}>
-            Try again
-          </button>
-        )}
+        <p role="alert">{error}</p>
+        <button
+          className={styles.button}
+          onClick={() => {
+            setSnapshot(undefined);
+            setError("");
+            void check();
+          }}
+        >
+          Try again
+        </button>
         <a href="/sign-in">Back to sign in</a>
+      </main>
+    );
+  if (!snapshot?.user)
+    return (
+      <main id="main-content" className={styles.workspace}>
+        <div className={styles.sidebar}>
+          <div className={styles.brand}>
+            <img
+              src="/assets/brand/coreone.svg"
+              width="147"
+              height="30"
+              alt="CoreOne"
+            />
+          </div>
+          <Loading variant="navigation" label="Loading navigation" />
+        </div>
+        <div className={styles.appBody}>
+          <div className={styles.topbar}>
+            <Loading variant="progress" label="Checking your account" />
+          </div>
+          <div className={styles.main}>
+            <Loading variant="report" label="Loading workspace" />
+          </div>
+        </div>
       </main>
     );
   return (

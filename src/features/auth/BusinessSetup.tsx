@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "@/components/ui/Loading/Loading";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -293,7 +294,7 @@ export function BusinessSetup({ mode }: { mode: Mode }) {
     </>
   );
   let content;
-  if (loading) content = <p role="status">Loading your setup…</p>;
+  if (loading) content = <Loading variant="form" label="Loading your setup" />;
   else if (loadError)
     content = (
       <>
@@ -304,7 +305,9 @@ export function BusinessSetup({ mode }: { mode: Mode }) {
       </>
     );
   else if (!snapshot || !options)
-    content = <p role="status">Taking you to the next step…</p>;
+    content = (
+      <Loading variant="progress" label="Taking you to the next step" />
+    );
   else if (busy)
     content = (
       <div className={styles.saving} role="status" aria-live="polite">

@@ -1,4 +1,5 @@
 "use client";
+import { Loading } from "@/components/ui/Loading/Loading";
 import { downloadDemoCsv } from "@/features/dashboard/demo";
 import { DocumentPaper, docNumber, docDate, docParty } from "./DocumentPaper";
 import { useState } from "react";
@@ -404,7 +405,11 @@ export function DocumentEditor({
                 maxLength={100}
               />
             )}
-            <ResourceState {...accounts} />
+            <ResourceState
+              {...accounts}
+              variant="progress"
+              label="Loading account options"
+            />
             {kind === "expenses" && (
               <>
                 <Select
@@ -662,6 +667,7 @@ export function DocumentEditor({
             </AppButton>
             <AppButton
               type="submit"
+              aria-busy={busy}
               disabled={busy || uploading || !accounts.data}
             >
               {busy ? "Saving…" : "Save draft & preview"}
@@ -783,6 +789,7 @@ export function DocumentList({
       >
         <AppButton
           variant="secondary"
+          aria-busy={exporting}
           disabled={exporting || invalid || list.loading}
           onClick={async () => {
             setExporting(true);
@@ -824,7 +831,11 @@ export function DocumentList({
         </AppButton>
       </ModuleHeading>
       <LiveNotice />
-      <ResourceState {...summary} />
+      <ResourceState
+        {...summary}
+        variant="summary"
+        label={`Loading totals for ${kind}`}
+      />
       {balances && (
         <SummaryCards
           items={[
@@ -907,10 +918,9 @@ export function DocumentList({
       {invalid && (
         <p role="alert">The start date must be on or before the end date.</p>
       )}
-      {(error || loading) && (
-        <p role={error ? "alert" : "status"}>{error || "Loading document…"}</p>
-      )}
-      <ResourceState {...list} />
+      {error && <p role="alert">{error}</p>}
+      {loading && <Loading variant="progress" label="Loading document" />}
+      <ResourceState {...list} variant="table" label={`Loading ${kind}`} />
       {list.data && (
         <RecordsTable
           pagination={false}
@@ -1052,7 +1062,11 @@ function DocumentDetail({
           if (!busy) onClose();
         }}
       >
-        <ResourceState {...resource} />
+        <ResourceState
+          {...resource}
+          variant="document"
+          label="Loading document"
+        />
         {doc && (
           <>
             {kind === "invoices" && logoPreview && (

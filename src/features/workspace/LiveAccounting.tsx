@@ -73,6 +73,7 @@ function ConfirmAction({
           Cancel
         </AppButton>
         <AppButton
+          aria-busy={busy}
           disabled={busy}
           onClick={async () => {
             if (busy) return;
@@ -272,7 +273,7 @@ function AccountEditor({
           <AppButton variant="secondary" disabled={busy} onClick={onClose}>
             Back
           </AppButton>
-          <AppButton type="submit" disabled={busy}>
+          <AppButton type="submit" aria-busy={busy} disabled={busy}>
             {busy ? "Saving…" : "Save account"}
           </AppButton>
         </div>
@@ -327,7 +328,11 @@ function AccountsBody({ orgId }: { orgId: string }) {
         </AppButton>
       </ModuleHeading>
       <LiveNotice />
-      <ResourceState {...resource} />
+      <ResourceState
+        {...resource}
+        variant="table"
+        label="Loading chart of accounts"
+      />
       {resource.data && (
         <>
           <Panel className={styles.filters}>
@@ -730,7 +735,7 @@ function JournalEditor({
           <AppButton variant="secondary" disabled={busy} onClick={onClose}>
             Back
           </AppButton>
-          <AppButton type="submit" disabled={busy}>
+          <AppButton type="submit" aria-busy={busy} disabled={busy}>
             {busy ? "Saving…" : "Save draft"}
           </AppButton>
         </div>
@@ -939,6 +944,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
         )}
         <AppButton
           variant="secondary"
+          aria-busy={exporting !== undefined}
           disabled={exporting !== undefined}
           onClick={exportRows}
         >
@@ -967,7 +973,11 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
           {error}
         </p>
       )}
-      <ResourceState {...accounts} />
+      <ResourceState
+        {...accounts}
+        variant="progress"
+        label="Loading account options"
+      />
       <Panel className={styles.filters}>
         <Search
           label="Search live journals"
@@ -1002,7 +1012,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
           }}
         />
       </Panel>
-      <ResourceState {...list} />
+      <ResourceState {...list} variant="table" label="Loading journals" />
       {list.data && (
         <>
           <p className={styles.small}>
@@ -1267,7 +1277,7 @@ function TrialBody({ orgId }: { orgId: string }) {
           Refresh
         </AppButton>
       </Panel>
-      <ResourceState {...data} />
+      <ResourceState {...data} variant="report" label="Loading trial balance" />
       {value && (
         <>
           <SummaryCards

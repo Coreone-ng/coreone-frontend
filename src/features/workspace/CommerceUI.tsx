@@ -174,7 +174,11 @@ export function RemoteSelect({
         value={q}
         onChange={(value) => setQ(value.slice(0, 100))}
       />
-      <ResourceState {...resource} />
+      <ResourceState
+        {...resource}
+        variant="progress"
+        label={`Loading ${label.toLowerCase()} options`}
+      />
       {error && (
         <p role="alert" className={styles.error}>
           {error}
@@ -210,6 +214,7 @@ export function RemoteSelect({
       {more && next && (
         <AppButton
           variant="secondary"
+          aria-busy={busy}
           disabled={busy || disabled}
           onClick={async () => {
             const mine = key;
@@ -332,6 +337,7 @@ export function ActionDialog({
           <AppButton
             type="submit"
             variant={danger ? "danger" : "primary"}
+            aria-busy={busy}
             disabled={busy}
           >
             {busy ? "Saving…" : submit}

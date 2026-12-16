@@ -277,7 +277,11 @@ export function ContactEditor({
                 update("payment_terms_days", event.target.value)
               }
             />
-            <ResourceState {...banks} />
+            <ResourceState
+              {...banks}
+              variant="progress"
+              label="Loading banks"
+            />
             <Select
               label="Bank"
               value={body.bank_code}
@@ -347,7 +351,7 @@ export function ContactEditor({
           >
             Back
           </AppButton>
-          <AppButton type="submit" disabled={busy}>
+          <AppButton type="submit" aria-busy={busy} disabled={busy}>
             {busy ? "Saving…" : step < 2 ? "Continue" : "Save contact"}
           </AppButton>
         </div>
@@ -394,7 +398,11 @@ function ContactsBody({ orgId, vendor }: { orgId: string; vendor: boolean }) {
         </AppButton>
       </ModuleHeading>
       <LiveNotice />
-      <ResourceState {...stats} />
+      <ResourceState
+        {...stats}
+        variant="summary"
+        label="Loading contact totals"
+      />
       {stats.data && (
         <SummaryCards
           items={[
@@ -451,7 +459,7 @@ function ContactsBody({ orgId, vendor }: { orgId: string; vendor: boolean }) {
           <option value="false">No balance</option>
         </Select>
       </Panel>
-      <ResourceState {...list} />
+      <ResourceState {...list} variant="table" label="Loading contacts" />
       {list.data && (
         <RecordsTable
           pagination={false}
@@ -594,8 +602,11 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
           Delete Contact
         </AppButton>
       </ModuleHeading>
-      <ResourceState {...contact} />
-      <ResourceState {...summary} />
+      <ResourceState
+        {...contact}
+        variant="details"
+        label="Loading contact details"
+      />
       {value && (
         <>
           <div
@@ -652,6 +663,11 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
                   ))}
                 </dl>
               </Panel>
+              <ResourceState
+                {...summary}
+                variant="summary"
+                label="Loading contact balances"
+              />
               {summary.data && (
                 <SummaryCards
                   items={[
@@ -686,7 +702,11 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
           ) : (
             <>
               <AppButton onClick={() => setAddNote(true)}>Add Note</AppButton>
-              <ResourceState {...notes} />
+              <ResourceState
+                {...notes}
+                variant="table"
+                label="Loading contact notes"
+              />
               {notes.data && (
                 <RecordsTable
                   pagination={false}

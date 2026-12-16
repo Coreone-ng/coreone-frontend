@@ -1,21 +1,24 @@
 "use client";
+import { Loading, type LoadingVariant } from "@/components/ui/Loading/Loading";
 import Link from "next/link";
 import { AppButton, Panel } from "@/features/dashboard/components";
 import ui from "@/features/dashboard/Modules.module.css";
 import styles from "@/features/dashboard/Dashboard.module.css";
 export function ResourceState({
+  variant,
+  label,
   loading,
   error,
   reload,
 }: {
+  variant: LoadingVariant;
+  label: string;
   loading: boolean;
   error: string;
   reload: () => void;
 }) {
   return loading ? (
-    <p role="status" className={styles.inlineNotice}>
-      Loading live data…
-    </p>
+    <Loading variant={variant} label={label} />
   ) : error ? (
     <Panel className={ui.settingsContent}>
       <p role="alert" className={styles.error}>

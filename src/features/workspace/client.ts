@@ -98,7 +98,7 @@ export function useResource<T>(
     data: current ? data : undefined,
     setData,
     error: current ? error : "",
-    loading: !!path && (!current || loading),
+    loading: !!path && (!current || (loading && data === undefined && !error)),
     reload,
   };
 }
