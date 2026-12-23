@@ -1,5 +1,6 @@
 "use client";
 import { RemoteSelect } from "./CommerceUI";
+import { RecordAttachments } from "./Attachments";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AppButton,
@@ -740,18 +741,23 @@ function JournalEditor({
   );
 }
 function JournalView({
+  orgId,
   journal,
   onClose,
 }: {
+  orgId?: string;
   journal: Journal;
   onClose: () => void;
 }) {
+  const [uploading, setUploading] = useState(false);
   return (
     <Dialog
       title="Journal Entry Details"
       sample={false}
       drawer
-      onClose={onClose}
+      onClose={() => {
+        if (!uploading) onClose();
+      }}
     >
       <h3>{journal.title || journal.entry_number || "Untitled journal"}</h3>
       <dl className={ui.detailList}>
@@ -805,6 +811,14 @@ function JournalView({
       />
       <h3>Memo</h3>
       <p>{journal.memo || "No memo"}</p>
+      {orgId && (
+        <RecordAttachments
+          orgId={orgId}
+          ownerType="journal_entry"
+          ownerId={journal.id}
+          onBusy={setUploading}
+        />
+      )}
     </Dialog>
   );
 }
@@ -1125,7 +1139,11 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
         />
       )}
       {view && (
-        <JournalView journal={view} onClose={() => setView(undefined)} />
+        <JournalView
+          orgId={report ? undefined : orgId}
+          journal={view}
+          onClose={() => setView(undefined)}
+        />
       )}{" "}
       {action && (
         <ConfirmAction

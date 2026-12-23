@@ -32,6 +32,7 @@ import { NoBusiness, ResourceState } from "./UI";
 import { ActionDialog, CursorPager, useCursor, useWrite } from "./CommerceUI";
 import { DocumentList } from "./LiveDocuments";
 import { PaymentList } from "./LivePayments";
+import { RecordAttachments } from "./Attachments";
 import styles from "@/features/dashboard/Dashboard.module.css";
 import ui from "@/features/dashboard/Modules.module.css";
 
@@ -573,6 +574,7 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
   const [edit, setEdit] = useState(false);
   const [remove, setRemove] = useState(false);
   const [addNote, setAddNote] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const notes = useCursor<ApiContactNote>(
     `orgs/${orgId}/contacts/${id}/notes?`,
   );
@@ -587,14 +589,14 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
         description="Profile, invoices, bills, payments and notes."
       >
         <AppButton
-          disabled={!value}
+          disabled={!value || uploading}
           variant="secondary"
           onClick={() => setEdit(true)}
         >
           Edit Contact Details
         </AppButton>
         <AppButton
-          disabled={!value}
+          disabled={!value || uploading}
           variant="danger"
           onClick={() => setRemove(true)}
         >
@@ -618,6 +620,7 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
                 <button
                   key={name}
                   role="tab"
+                  disabled={uploading}
                   aria-selected={tab === name}
                   onClick={() => setTab(name)}
                 >
@@ -661,6 +664,14 @@ function ContactBody({ orgId, id }: { orgId: string; id: string }) {
                     </div>
                   ))}
                 </dl>
+              </Panel>
+              <Panel className={ui.settingsContent}>
+                <RecordAttachments
+                  orgId={orgId}
+                  ownerType="contact"
+                  ownerId={id}
+                  onBusy={setUploading}
+                />
               </Panel>
               <ResourceState
                 {...summary}

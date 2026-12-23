@@ -51,7 +51,7 @@ import {
 import { ResourceState, NoBusiness } from "./UI";
 import { ContactEditor } from "./LiveContacts";
 import { PaymentEditor } from "./LivePayments";
-import { AttachmentUpload } from "./Attachments";
+import { AttachmentUpload, RecordAttachments } from "./Attachments";
 import styles from "@/features/dashboard/Dashboard.module.css";
 import ui from "@/features/dashboard/Modules.module.css";
 export type DocumentKind = "invoices" | "bills" | "expenses";
@@ -1025,6 +1025,7 @@ function DocumentDetail({
   const [notice, setNotice] = useState("");
   const [link, setLink] = useState("");
   const [checkoutLink, setCheckoutLink] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const write = useWrite();
@@ -1066,7 +1067,7 @@ function DocumentDetail({
         drawer
         sample={false}
         onClose={() => {
-          if (!busy) onClose();
+          if (!busy && !uploading) onClose();
         }}
       >
         <ResourceState
@@ -1124,7 +1125,7 @@ function DocumentDetail({
                 </AppButton>
               </p>
             )}
-            <div className={styles.dialogActions}>
+            <div className={styles.dialogActions} inert={uploading}>
               {(isDraft ||
                 (kind === "expenses" && doc.status === "pending")) && (
                 <AppButton variant="secondary" onClick={() => onEdit(doc)}>
@@ -1228,6 +1229,16 @@ function DocumentDetail({
                   </AppButton>
                 )}
             </div>
+            {kind === "invoices" && (
+              <section inert={busy}>
+                <RecordAttachments
+                  orgId={orgId}
+                  ownerType="invoice"
+                  ownerId={doc.id}
+                  onBusy={setUploading}
+                />
+              </section>
+            )}
             {"attachments" in doc && doc.attachments && (
               <section>
                 <h3>Attachments</h3>

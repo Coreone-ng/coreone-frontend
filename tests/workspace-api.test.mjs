@@ -5,6 +5,7 @@ import {
   formatMoney,
   journalInputErrors,
   workspaceRoute,
+  uploadCompletionPath,
   validMoneyTree,
   isLiveWorkspacePath,
 } from "../src/features/workspace/model.ts";
@@ -141,6 +142,31 @@ test("commerce proxy accepts exact document actions and keeps unrelated writes i
     assert.equal(workspaceRoute(["orgs", id, ...parts], method), null);
   assert.equal(workspaceRoute(["banks"], "GET"), "/v1/banks");
   assert.equal(workspaceRoute(["banks"], "POST"), null);
+});
+
+test("upload completion preserves opaque tokens as one segment and keeps attachment IDs UUID-only", () => {
+  const org = "11111111-1111-4111-8111-111111111111";
+  const route = (token, method = "POST") =>
+    workspaceRoute(["orgs", org, "uploads", token, "complete"], method);
+  const token = "signed.part-2_file+/value==";
+  const path = `orgs/${org}/uploads/signed.part-2_file%2B%2Fvalue%3D%3D/complete`;
+  assert.equal(uploadCompletionPath(org, token), path);
+  assert.equal(route(token), `/v1/${path}`);
+  assert.equal(route(token, "GET"), null);
+  assert.equal(
+    route("x".repeat(1000)),
+    `/v1/orgs/${org}/uploads/${"x".repeat(1000)}/complete`,
+  );
+  for (const invalid of ["", ".", "..", "a/../b", "a\\b", "x".repeat(1001)])
+    assert.equal(route(invalid), null);
+  assert.equal(
+    workspaceRoute(["orgs", org, "attachments", token], "GET"),
+    null,
+  );
+  assert.equal(
+    workspaceRoute(["orgs", org, "attachments", org], "GET"),
+    `/v1/orgs/${org}/attachments/${org}`,
+  );
 });
 
 test("checkout and attachment links reject executable, credential-bearing and insecure destinations", async () => {

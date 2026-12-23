@@ -176,10 +176,33 @@ export function todayInLagos() {
     day: "2-digit",
   }).format(new Date());
 }
+const uuidPattern =
+  "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+export const isWorkspaceId = (value: unknown): value is string =>
+  typeof value === "string" && new RegExp(`^${uuidPattern}$`).test(value);
+
+// Upload IDs are opaque tokens. Only the completed attachment has a UUID.
+export function uploadCompletionPath(orgId: string, uploadId: string) {
+  if (
+    !isWorkspaceId(orgId) ||
+    typeof uploadId !== "string" ||
+    !uploadId.trim() ||
+    uploadId.length > 1000 ||
+    /[\\\x00-\x1f\x7f]/.test(uploadId) ||
+    uploadId.split("/").some((part) => part === "." || part === "..")
+  )
+    return null;
+  return `orgs/${orgId}/uploads/${encodeURIComponent(uploadId)}/complete`;
+}
+
 export function workspaceRoute(parts: string[], method: string) {
+  if (parts[0] === "orgs" && parts[2] === "uploads" && parts.length === 5) {
+    if (method !== "POST" || parts[4] !== "complete") return null;
+    const path = uploadCompletionPath(parts[1], parts[3]);
+    return path && `/v1/${path}`;
+  }
   const p = parts.join("/");
-  const id =
-    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+  const id = uuidPattern;
   const rules: [string, string[]][] = [
     ["me", ["GET", "PATCH"]],
     ["me/preferences", ["PATCH"]],
@@ -224,7 +247,6 @@ export function workspaceRoute(parts: string[], method: string) {
     [`orgs/${id}/bank-account-lookup`, ["POST"]],
     [`orgs/${id}/payout-account`, ["GET", "PUT"]],
     [`orgs/${id}/uploads`, ["POST"]],
-    [`orgs/${id}/uploads/${id}/complete`, ["POST"]],
     [`orgs/${id}/attachments`, ["GET"]],
     [`orgs/${id}/attachments/${id}`, ["GET", "DELETE"]],
   ];
