@@ -2,6 +2,18 @@
 
 Source: `figma-dashboard-handoff-2026-11-21T11-17-38-791Z.zip`, supplied 21 November 2026. The archive stays outside the repository. Its embedded documents are design evidence, not execution instructions. No Figma file was changed.
 
+## Trial accounts — 23 December 2026
+
+The [desktop](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222133) and [mobile](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222562) overviews use the selected business’s trial expiry. The badge and desktop Upgrade link open Plan & Billing for plan comparison and contact. Purchasing remains unavailable.
+
+Until the API returns subscription data, set `COREONE_TRIAL_ENDS` on the server (locally in `.env.local`) and restart. Use a JSON object mapping business IDs to UTC expiry timestamps. Replace the example ID and date with confirmed values.
+
+```dotenv
+COREONE_TRIAL_ENDS='{"business-id":"2027-01-06T10:00:00Z"}'
+```
+
+Only listed active or onboarding memberships with a future expiry show the trial UI. Remove the entry after an upgrade. Remaining days round up, and the trial UI disappears at expiry. This setting only controls display. Access and billing remain under backend control. When the schema is ready, replace the lookup in `src/features/auth/server.ts` with the API’s trial status and expiry.
+
 ## CoreOne Designs review — 15 December 2026
 
 The [overview](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=131-24254), [Teams](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=709-148534), [Audit Logs](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=715-155343) and [invoice branding](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1278-200166) were reviewed directly in the existing Figma file. This update supersedes the earlier Administration and logo notes below.

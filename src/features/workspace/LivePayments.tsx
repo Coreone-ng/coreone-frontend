@@ -150,7 +150,7 @@ export function PaymentEditor({
         label="Exchange Rate (if foreign currency)"
         name="fx_rate"
         inputMode="decimal"
-        placeholder="API default when left empty"
+        placeholder="Leave blank to use the default rate"
       />
       <Field
         label="Payment Date"
@@ -188,7 +188,7 @@ export function PaymentEditor({
         label="Loading payment accounts"
       />
       <Select label="Payment Account" name="account_id">
-        <option value="">API default cash / bank account</option>
+        <option value="">Default cash or bank account</option>
         {accounts.data?.data
           .filter((account) => !account.archived_at)
           .map((account) => (
@@ -264,7 +264,7 @@ export function PaymentList({
       {list.data && (
         <RecordsTable
           pagination={false}
-          label="Live payments"
+          label="Payments"
           headers={[
             "Number",
             "Date",

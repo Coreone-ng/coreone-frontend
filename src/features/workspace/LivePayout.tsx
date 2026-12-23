@@ -11,7 +11,7 @@ import { ModuleHeading } from "@/features/dashboard/ModuleUI";
 import { useWorkspace } from "@/features/dashboard/WorkspaceProvider";
 import { useResource, workspaceRequest, errorText } from "./client";
 import { ActionDialog, useWrite } from "./CommerceUI";
-import { NoBusiness, ResourceState, LiveNotice } from "./UI";
+import { NoBusiness, ResourceState } from "./UI";
 import type {
   ApiPayoutAccount,
   ApiBank,
@@ -69,7 +69,6 @@ function Payout({ orgId }: { orgId: string }) {
           </Link>
         ))}
       </nav>
-      <LiveNotice />
       <ResourceState
         {...resource}
         variant="details"
@@ -88,9 +87,7 @@ function Payout({ orgId }: { orgId: string }) {
             <p>No payout account configured.</p>
           )}
           <p className={styles.inlineNotice}>
-            Saving replaces where real online invoice payments settle. Bank
-            transaction syncing, statement import and bank linking are not
-            provided by this API.
+            Future online invoice payments will go to the account you save here.
           </p>
           <ResourceState {...banks} variant="progress" label="Loading banks" />
           <Select
@@ -135,7 +132,7 @@ function Payout({ orgId }: { orgId: string }) {
             value={ledger}
             onChange={(event) => setLedger(event.target.value)}
           >
-            <option value="">API default Main Bank Account</option>
+            <option value="">Main Bank Account (default)</option>
             {accounts.data?.data
               .filter((item) => !item.archived_at)
               .map((item) => (

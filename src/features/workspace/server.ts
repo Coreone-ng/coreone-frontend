@@ -121,7 +121,13 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
     }
     if (result.ok && /\/invoices\/[^/]+\/pdf$/.test(path)) {
       if (!result.headers.get("content-type")?.startsWith("application/pdf"))
-        return reply({ message: "The service did not return a PDF." }, 502);
+        return reply(
+          {
+            message:
+              "We couldn’t download the invoice as a PDF. Please try again.",
+          },
+          502,
+        );
       return new NextResponse(result.body, {
         status: result.status,
         headers: {
@@ -163,7 +169,7 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
             (result.status === 401
               ? "Your session has expired. Please sign in again."
               : result.status === 404
-                ? "This API feature or record is not available. Reload or check with your administrator."
+                ? "This item is unavailable. Refresh the page or contact your administrator."
                 : result.status === 403
                   ? "You don’t have permission to perform this action in this business."
                   : result.status === 409
@@ -186,7 +192,7 @@ export async function handleWorkspace(request: NextRequest, parts: string[]) {
       {
         message:
           error instanceof SyntaxError
-            ? "The service returned invalid data, or the request body was invalid."
+            ? "We couldn’t confirm the result. Refresh the page before trying again."
             : "We couldn’t reach CoreOne. Please retry. If you submitted a change, reload its records before retrying.",
       },
       error instanceof SyntaxError ? 502 : 503,

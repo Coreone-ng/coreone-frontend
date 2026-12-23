@@ -41,13 +41,13 @@ export async function workspaceRequest<T>(
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({
-    message: "The service returned an unreadable response. Please retry.",
+    message: "We couldn’t load these details. Please try again.",
   }));
   if (!response.ok) throw new AuthError({ ...data, status: response.status });
   if (!validMoneyTree(data))
     throw new AuthError({
       message:
-        "The API returned an amount outside the supported precision. No rounded financial data will be displayed.",
+        "An amount can’t be displayed accurately. We’ve hidden the figures to avoid showing incorrect totals.",
     });
   return data as T;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { site } from "@/config/site";
 import { LivePayout } from "@/features/workspace/LivePayout";
 import Link from "next/link";
 import { LiveSettings } from "@/features/workspace/LiveSettings";
@@ -156,7 +157,7 @@ export function Settings({ tab }: { tab: SettingsTab }) {
   );
 }
 function SampleSettings({ tab }: { tab: SettingsTab }) {
-  const { demo, setDemo, setBankConnected } = useWorkspace();
+  const { demo, setDemo, setBankConnected, trialDays } = useWorkspace();
   const s = demo.settings;
   const [edit, setEdit] = useState<"personal" | "business" | "address">();
   const [modal, setModal] = useState<
@@ -218,10 +219,12 @@ function SampleSettings({ tab }: { tab: SettingsTab }) {
           ))}
         </nav>
         <Panel className={ui.settingsContent}>
-          <DemoNotice>
-            Demo settings only. Saving here does not change your real profile,
-            security, subscriptions or connected banks.
-          </DemoNotice>
+          {!(tab === "billing" && trialDays > 0) && (
+            <DemoNotice>
+              Demo settings only. Saving here does not change your real profile,
+              security, subscriptions or connected banks.
+            </DemoNotice>
+          )}
           {notice && (
             <p className={styles.inlineNotice} role="status">
               {notice}
@@ -322,6 +325,24 @@ function SampleSettings({ tab }: { tab: SettingsTab }) {
                 </AppButton>,
               )}
             </>
+          ) : tab === "billing" && trialDays > 0 ? (
+            block(
+              "Free Trial",
+              `${trialDays} ${trialDays === 1 ? "day" : "days"} remaining`,
+              <p>
+                Online upgrades are unavailable.{" "}
+                <Link
+                  className={styles.recordLink}
+                  href={site.destinations.contact}
+                >
+                  Contact CoreOne
+                </Link>{" "}
+                to discuss upgrading.
+              </p>,
+              <Link className={styles.button} href={site.destinations.pricing}>
+                Compare plans
+              </Link>,
+            )
           ) : tab === "billing" ? (
             <>
               {block(
@@ -864,8 +885,7 @@ function SampleSettings({ tab }: { tab: SettingsTab }) {
           ) : modal === "plan" ? (
             <>
               <DemoNotice>
-                Plan changes and purchases are not available. This handoff does
-                not include the full plan-change flow or a billing API.
+                Plan changes and purchases are unavailable in this preview.
               </DemoNotice>
               <AppButton onClick={() => setModal(undefined)}>Close</AppButton>
             </>

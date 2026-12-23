@@ -35,7 +35,7 @@ export function useCursor<T>(path?: string) {
   return {
     ...resource,
     error: repeated
-      ? "The API repeated a continuation cursor. More records cannot be loaded safely."
+      ? "We couldn’t load the next page. Please try again."
       : resource.error,
     page: index,
     next: () => {
@@ -87,8 +87,7 @@ export function CursorPager({
       {resource.data?.page_info.has_more &&
         !resource.data.page_info.next_cursor && (
           <p role="alert">
-            The API omitted the continuation cursor. More records cannot be
-            loaded.
+            We couldn’t load more records. Refresh the page to try again.
           </p>
         )}
     </div>
@@ -111,9 +110,7 @@ export async function fetchAll<T>(
     if (!data.page_info.has_more) return rows;
     const next = data.page_info.next_cursor;
     if (!next || seen.has(next))
-      throw Error(
-        "The API returned an invalid continuation cursor. No partial list will be used.",
-      );
+      throw Error("We couldn’t load the complete list. Please try again.");
     seen.add(next);
     cursor = next;
   } while (true);
@@ -207,8 +204,7 @@ export function RemoteSelect({
       </Select>
       {more && !next && (
         <p role="alert">
-          The API omitted the continuation cursor. Further options cannot be
-          loaded.
+          We couldn’t load more options. Try narrowing your search.
         </p>
       )}
       {more && next && (
@@ -231,7 +227,7 @@ export function RemoteSelect({
                   data.page_info.next_cursor === next ||
                   current?.seen.includes(data.page_info.next_cursor))
               )
-                throw Error("The API returned an invalid continuation cursor.");
+                throw Error("We couldn’t load more options. Please try again.");
               setPaging({
                 key: mine,
                 items: [...(current?.items || []), ...data.data].filter(
@@ -363,7 +359,7 @@ export async function downloadPdf(path: string) {
       (await response.json()).message || "Could not download the PDF.",
     );
   if (!response.headers.get("content-type")?.startsWith("application/pdf"))
-    throw Error("The API did not return a PDF.");
+    throw Error("We couldn’t download the invoice as a PDF. Please try again.");
   const url = URL.createObjectURL(await response.blob());
   const a = document.createElement("a");
   a.href = url;

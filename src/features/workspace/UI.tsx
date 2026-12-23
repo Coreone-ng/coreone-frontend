@@ -36,20 +36,12 @@ export function NoBusiness() {
     <Panel className={ui.settingsContent}>
       <h2>Choose or create a business</h2>
       <p className={styles.inlineNotice}>
-        This screen now uses the API. Complete business setup or choose a
-        business from the header to view its records.
+        Complete business setup or select a business in the header to view its
+        records.
       </p>
       <Link href="/onboarding/account-type" className={styles.button}>
         Complete business setup
       </Link>
     </Panel>
-  );
-}
-export function LiveNotice({ children }: { children?: React.ReactNode }) {
-  return (
-    <p className={styles.inlineNotice}>
-      {children ||
-        "Live API data. Saved changes affect the selected business and persist after refresh."}
-    </p>
   );
 }

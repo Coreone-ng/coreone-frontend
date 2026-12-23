@@ -9,6 +9,7 @@ import { AppButton, Dialog, Icon, Search } from "./components";
 import styles from "./Dashboard.module.css";
 
 type Destination = { label: string; href: string };
+const billingPath = "/dashboard/settings/billing";
 const navigation: (Destination & {
   icon: string;
   children?: { label: string; href?: string }[];
@@ -55,7 +56,7 @@ const navigation: (Destination & {
     href: "/dashboard/settings",
     children: [
       { label: "My Account", href: "/dashboard/settings/account" },
-      { label: "Plan & Billing", href: "/dashboard/settings/billing" },
+      { label: "Plan & Billing", href: billingPath },
       { label: "Security", href: "/dashboard/settings/security" },
       { label: "Bank Integrations", href: "/dashboard/settings/banks" },
       { label: "Preferences", href: "/dashboard/settings/preferences" },
@@ -64,7 +65,7 @@ const navigation: (Destination & {
 ];
 
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { snapshot, demo, selectOrganization } = useWorkspace();
+  const { snapshot, demo, trialDays, selectOrganization } = useWorkspace();
   const user = snapshot.user!;
   const router = useRouter();
   const path = usePathname();
@@ -106,6 +107,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     setExpanded(null);
   };
   const name = `${user.first_name} ${user.last_name}`.trim();
+  const remaining = `${trialDays} ${trialDays === 1 ? "day" : "days"} remaining`;
   async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -234,6 +236,26 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         {nav}
+        {trialDays > 0 && !collapsed && (
+          <div className={styles.trialFooter}>
+            <section className={styles.trialCard}>
+              <div>
+                <p>You're on a free trial!</p>
+                <p>
+                  You have <strong>{remaining}</strong> in your free trial.
+                  Upgrade your plan to continue enjoying uninterrupted access to
+                  CoreOne.
+                </p>
+              </div>
+              <div className={styles.trialArt}>
+                <img src="/assets/dashboard/trial-mark.svg" alt="" />
+              </div>
+              <Link href={billingPath}>
+                Upgrade <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          </div>
+        )}
         <div className={styles.sidebarAccount}>
           <span className={styles.avatar}>
             <Icon name="user" />
@@ -297,13 +319,24 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className={styles.headerActions}>
+            {trialDays > 0 && (
+              <Link
+                className={styles.trialBadge}
+                href={billingPath}
+                aria-label={`Free Trial, ${remaining}. View plan and billing`}
+                title={remaining}
+              >
+                <img src="/assets/dashboard/trial-star.svg" alt="" />
+                Free Trial
+              </Link>
+            )}
             <button
               className={styles.notifications}
               aria-label={
                 live ? "Notifications unavailable" : "View sample notifications"
               }
               disabled={live}
-              title={live ? "Notification API is not available yet" : undefined}
+              title={live ? "Notifications are unavailable" : undefined}
               onClick={() => setNotification(true)}
             >
               <Icon name="notification" />

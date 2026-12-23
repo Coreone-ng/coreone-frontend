@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { isLiveWorkspacePath } from "@/features/workspace/model";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AppButton, Dialog, Empty, Panel, Search, Status } from "./components";
 import { DemoNotice, ModuleHeading, RecordsTable } from "./ModuleUI";
@@ -89,24 +90,24 @@ export function ReportingHub() {
     rows.push(
       [
         "Trial Balance",
-        "Live report",
-        "Export live data from the Trial Balance page.",
+        "Separate export",
+        "Export from the Trial Balance page.",
       ],
       [
         "Journal Entries Report",
-        "Live report",
-        "Export live data from the Journal Entries Report page.",
+        "Separate export",
+        "Export from the Journal Entries Report page.",
       ],
     );
     rows.push([
       "Receivables / Payables / Expenses Summary",
-      "Live reports",
-      "Export live data from each report page.",
+      "Separate exports",
+      "Export from each report page.",
     ]);
     rows.push([
       "Cash / Bank Activity",
       "Pending",
-      "A dedicated report layout is not supplied. Use Accounting › Bank Transactions for its existing preview.",
+      "Preview transactions under Accounting › Bank Transactions.",
     ]);
     downloadDemoCsv(
       "coreone-demo-all-reports.csv",
@@ -128,7 +129,7 @@ export function ReportingHub() {
       ]),
     );
     setNotice(
-      "Downloaded 7 demo reports. Trial Balance, Journal Entries, Receivables, Payables and Expenses Summary use live API data; export those from their own pages. Cash / Bank Activity still uses its bank preview.",
+      "Downloaded 7 demo reports. Open Trial Balance, Journal Entries, Receivables, Payables or Expenses Summary to export each report separately.",
     );
   }
   return (
@@ -226,14 +227,8 @@ export function ReportingHub() {
                 </span>
                 <div>
                   <h2>{item.title}</h2>
-                  {[
-                    "trial-balance",
-                    "journal-entries",
-                    "receivables",
-                    "payables",
-                    "expenses-summary",
-                  ].includes(item.id) && (
-                    <small className={styles.samplePill}>Live API</small>
+                  {!isLiveWorkspacePath(reportHref(item.id)) && (
+                    <small className={styles.samplePill}>Sample</small>
                   )}
                   <p>{item.description}</p>
                   <Link
@@ -256,7 +251,7 @@ export function ReportingHub() {
             <Empty>No reports match this search and category.</Empty>
           )}
           <p className={ui.catalogNote}>
-            {items.length} report{items.length === 1 ? "" : "s"} · demo previews
+            {items.length} report{items.length === 1 ? "" : "s"}
           </p>
         </div>
       </Panel>

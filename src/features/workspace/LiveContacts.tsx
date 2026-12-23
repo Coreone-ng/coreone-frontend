@@ -28,7 +28,7 @@ import type {
   ApiBankAccountLookup,
 } from "./commerce-model";
 import { useResource, workspaceRequest, errorText } from "./client";
-import { NoBusiness, ResourceState, LiveNotice } from "./UI";
+import { NoBusiness, ResourceState } from "./UI";
 import { ActionDialog, CursorPager, useCursor, useWrite } from "./CommerceUI";
 import { DocumentList } from "./LiveDocuments";
 import { PaymentList } from "./LivePayments";
@@ -100,9 +100,9 @@ export function ContactEditor({
         if (!busy) onClose();
       }}
     >
-      <LiveNotice>
+      <p className={styles.inlineNotice}>
         Profile, tax information and payment details are saved together.
-      </LiveNotice>
+      </p>
       <p className={styles.small}>
         Step {step + 1} of 3 ·{" "}
         {["Profile", "Tax Information", "Payment Details"][step]}
@@ -397,7 +397,6 @@ function ContactsBody({ orgId, vendor }: { orgId: string; vendor: boolean }) {
           Add New {vendor ? "Vendor" : "Contact"}
         </AppButton>
       </ModuleHeading>
-      <LiveNotice />
       <ResourceState
         {...stats}
         variant="summary"
@@ -463,7 +462,7 @@ function ContactsBody({ orgId, vendor }: { orgId: string; vendor: boolean }) {
       {list.data && (
         <RecordsTable
           pagination={false}
-          label="Live contacts"
+          label="Contacts"
           headers={[
             "Name",
             "Type",

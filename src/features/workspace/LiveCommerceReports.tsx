@@ -16,7 +16,7 @@ import type {
   ApiExpenseSummary,
 } from "./commerce-model";
 import { useResource } from "./client";
-import { LiveNotice, NoBusiness, ResourceState } from "./UI";
+import { NoBusiness, ResourceState } from "./UI";
 import styles from "@/features/dashboard/Dashboard.module.css";
 export function LiveCommerceReport({
   kind,
@@ -130,7 +130,6 @@ function Report({
           Export CSV
         </AppButton>
       </ModuleHeading>
-      <LiveNotice />
       {expense ? (
         <>
           <div className={styles.formColumns}>
@@ -185,8 +184,7 @@ function Report({
                 }))}
               />
               <p className={styles.small}>
-                API period: {costs.from} to {costs.to}. Monthly trends and
-                budget comparisons are not available from the API.
+                Reporting period {costs.from} to {costs.to}
               </p>
             </>
           )}
@@ -205,10 +203,7 @@ function Report({
           />
           {data && (
             <>
-              <p>
-                As of {data.as_of}. This API reports current balances;
-                historical snapshots are unavailable.
-              </p>
+              <p>Balances as of {data.as_of}</p>
               <SummaryCards
                 items={[
                   {
@@ -237,7 +232,7 @@ function Report({
                 }))}
               />
               <RecordsTable
-                label="Live ageing report"
+                label="Ageing report"
                 headers={[
                   "Contact",
                   "Document",

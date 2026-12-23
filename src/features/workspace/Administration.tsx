@@ -658,7 +658,7 @@ function AuditLogs({ base }: { base: string }) {
         next.page_info.has_more &&
         (!next.page_info.next_cursor || next.page_info.next_cursor === cursor)
       )
-        throw Error("The service did not return a new page cursor.");
+        throw Error("We couldn’t load older events. Please try again.");
       const ids = new Set(events.map((e) => e.id));
       logs.setData({
         ...next,
@@ -721,7 +721,7 @@ function AuditLogs({ base }: { base: string }) {
                   {loading ? "Loading…" : "Load older events"}
                 </button>
               ) : (
-                "The service did not provide a link to older events."
+                "Older events are unavailable."
               )}
             </p>
           )}

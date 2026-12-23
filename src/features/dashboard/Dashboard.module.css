@@ -373,6 +373,116 @@
   align-items: center;
   gap: 28px;
 }
+/* The trial label stays accessible when the sidebar is collapsed. */
+.trialBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  min-width: 110px;
+  background: black;
+  border-radius: 16px;
+  color: #14c9c9;
+  font: 500 14px/20px var(--font-badge);
+  white-space: nowrap;
+}
+.headerActions:has(.trialBadge) {
+  gap: 0;
+  flex: 0 0 314px;
+  justify-content: space-between;
+}
+.trialBadge:hover,
+.trialCard a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 801px) {
+  .sidebar:has(.trialFooter) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+    scroll-padding-bottom: 93px;
+  }
+  .sidebar:has(.trialFooter) > * {
+    flex-shrink: 0;
+  }
+  .trialFooter {
+    margin: auto -8px 0;
+    padding: 32px 0;
+  }
+  .trialFooter + .sidebarAccount {
+    position: sticky;
+    left: auto;
+    width: auto;
+    margin-inline: -8px;
+    padding-bottom: 32px;
+  }
+  .trialCard {
+    padding: 20px 16px;
+    display: grid;
+    gap: 16px;
+    background: #052d2b;
+    border-radius: 8px;
+    color: white;
+    font: 400 14px/20px Inter, Arial, sans-serif;
+  }
+  .trialCard p:first-child {
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .trialCard a {
+    justify-self: start;
+    font-weight: 600;
+    color: var(--color-teal);
+  }
+  .trialArt {
+    display: grid;
+    place-items: center;
+    height: 136px;
+    border-radius: 6px;
+    background: linear-gradient(235.43deg, #c8f1ef 35.29%, #2ecfc4);
+  }
+}
+@media (min-width: 801px) and (max-height: 1040px) {
+  .sidebar:has(.trialFooter) {
+    padding-top: 16px;
+  }
+  .sidebar:has(.trialFooter) .brand {
+    margin-block: 0 14px;
+  }
+  .sidebar:has(.trialFooter) .nav {
+    margin-top: 16px;
+    gap: 4px;
+  }
+  .trialFooter {
+    padding-block: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .topbar:has(.trialBadge) {
+    column-gap: 8px;
+  }
+  .headerActions:has(.trialBadge) {
+    flex-basis: min(257px, calc(100% - 42px));
+  }
+  .headerActions:has(.trialBadge) .accountMenu summary {
+    gap: 8px;
+  }
+  .trialBadge {
+    position: relative;
+  }
+  .trialBadge::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+}
+@media (max-width: 355px) {
+  .headerActions:has(.trialBadge) .accountMenu summary > .icon {
+    display: none;
+  }
+}
 .notifications {
   position: relative;
   border: 0;

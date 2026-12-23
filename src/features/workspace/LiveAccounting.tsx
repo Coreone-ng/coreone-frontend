@@ -32,7 +32,7 @@ import {
   type Page,
   type TrialBalance,
 } from "./model";
-import { LiveNotice, NoBusiness, ResourceState } from "./UI";
+import { NoBusiness, ResourceState } from "./UI";
 import styles from "@/features/dashboard/Dashboard.module.css";
 import ui from "@/features/dashboard/Modules.module.css";
 
@@ -265,9 +265,7 @@ function AccountEditor({
           defaultValue={account?.description || ""}
         />
         <p className={styles.inlineNotice}>
-          The account API does not accept opening balances. Record opening
-          amounts through an appropriate journal. Bank balances require a
-          separate bank integration.
+          Record opening balances with a journal entry.
         </p>
         <div className={styles.dialogActions}>
           <AppButton variant="secondary" disabled={busy} onClick={onClose}>
@@ -327,7 +325,6 @@ function AccountsBody({ orgId }: { orgId: string }) {
           + New Account
         </AppButton>
       </ModuleHeading>
-      <LiveNotice />
       <ResourceState
         {...resource}
         variant="table"
@@ -388,7 +385,7 @@ function AccountsBody({ orgId }: { orgId: string }) {
           </Panel>
           <RecordsTable
             key={q + type + archived}
-            label="Live chart of accounts"
+            label="Chart of accounts"
             headers={[
               "Code",
               "Name",
@@ -581,11 +578,10 @@ function JournalEditor({
           }
         }}
       >
-        <LiveNotice>
-          Save creates or updates a draft. It does not post the journal. Amounts
-          are in the business base currency (
-          {currency || "shown on the accounts"}).
-        </LiveNotice>
+        <p className={styles.inlineNotice}>
+          Saving keeps this journal as a draft. Post it to update your balances.
+          Enter amounts in {currency || "your business’s base currency"}.
+        </p>
         {error && (
           <p role="alert" className={styles.error}>
             {error}
@@ -795,7 +791,7 @@ function JournalView({
         ))}
       </dl>
       <RecordsTable
-        label="Live journal lines"
+        label="Journal lines"
         headers={["Account", "Description", "Debit", "Credit"]}
         rows={journal.lines.map((line) => ({
           id: String(line.line_no),
@@ -893,7 +889,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
         const next = response.page_info.next_cursor;
         if (!next || seen.has(next))
           throw Error(
-            "The API returned an invalid continuation cursor. No partial report was downloaded.",
+            "We couldn’t load all entries. No report was downloaded. Please try again.",
           );
         seen.add(next);
         cursor = next;
@@ -933,7 +929,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
         title={report ? "Journal Entries Report" : "Journal Entries"}
         description={
           report
-            ? "View posted journals and export matching entries from the API."
+            ? "Review posted journals and export the entries that match your filters."
             : "Create draft adjustments, then post them to your books."
         }
       >
@@ -958,11 +954,6 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
           </AppButton>
         )}
       </ModuleHeading>
-      <LiveNotice>
-        {report
-          ? "Read-only journal report from the selected business. Filters and exports do not change your books."
-          : "API records for the selected business. Drafts do not affect posted balances; posting and reversal affect your books."}
-      </LiveNotice>
       {notice && (
         <p role="status" className={styles.inlineNotice}>
           {notice}
@@ -980,7 +971,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
       />
       <Panel className={styles.filters}>
         <Search
-          label="Search live journals"
+          label="Search journals"
           value={q}
           onChange={(value) => {
             setQ(value.slice(0, 100));
@@ -1016,12 +1007,11 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
       {list.data && (
         <>
           <p className={styles.small}>
-            Showing API page {page + 1}; {entries.length} entries on this page.
-            Exports include every page matching these filters.
+            Exports include all entries that match your filters.
           </p>
           <RecordsTable
             pagination={false}
-            label="Live journal entries"
+            label="Journal entries"
             headers={[
               "Number",
               "Title",
@@ -1092,7 +1082,7 @@ function JournalsBody({ orgId, report }: { orgId: string; report: boolean }) {
             }))}
           />
           <div className={styles.pagination}>
-            <span>API page {page + 1}</span>
+            <span>Page {page + 1}</span>
             <div>
               <AppButton
                 variant="secondary"
@@ -1260,10 +1250,6 @@ function TrialBody({ orgId }: { orgId: string }) {
           Export report
         </AppButton>
       </ModuleHeading>
-      <LiveNotice>
-        Read-only posted ledger balances from the API. Changing the date filters
-        this report; it does not update your books.
-      </LiveNotice>
       <Panel className={styles.filters}>
         <Field
           label="As of date"
@@ -1296,11 +1282,11 @@ function TrialBody({ orgId }: { orgId: string }) {
             ]}
           />
           <p className={styles.small}>
-            As of {value.as_of} · {value.currency}. The API returns only
-            accounts with non-zero balances.
+            As of {value.as_of} · {value.currency}. Accounts with zero balances
+            are hidden.
           </p>
           <RecordsTable
-            label="Live trial balance"
+            label="Trial balance"
             headers={["Code", "Account", "Type", "Debit", "Credit", "Balance"]}
             rows={value.rows.map((row) => ({
               id: row.account.id,

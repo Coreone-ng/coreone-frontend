@@ -17,7 +17,7 @@ import { ModuleHeading, RecordsTable } from "@/features/dashboard/ModuleUI";
 import { useWorkspace } from "@/features/dashboard/WorkspaceProvider";
 import { errorText, useResource, workspaceRequest } from "./client";
 import type { DeviceSession, LiveUser, Organization } from "./model";
-import { LiveNotice, NoBusiness, ResourceState } from "./UI";
+import { NoBusiness, ResourceState } from "./UI";
 import styles from "@/features/dashboard/Dashboard.module.css";
 import ui from "@/features/dashboard/Modules.module.css";
 
@@ -229,9 +229,6 @@ function ProfileEdit({
         if (!busy) onClose();
       }}
     >
-      <LiveNotice>
-        Saving updates your real {kind === "personal" ? "profile" : "business"}.
-      </LiveNotice>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -318,7 +315,7 @@ function ProfileEdit({
         )}
         {kind === "personal" && (
           <p className={styles.inlineNotice}>
-            Email and phone changes are not supported by the profile API.
+            You can’t change your email address or phone number here.
           </p>
         )}
         <div className={styles.dialogActions}>
@@ -794,7 +791,7 @@ function LiveSettingsBody({ tab }: { tab: Tab }) {
                   </Block>
                   <Block
                     title="Devices"
-                    description="Active sessions returned by the account API."
+                    description="Review where you’re signed in and sign out of devices you no longer use."
                     action={
                       <AppButton
                         variant="secondary"
@@ -1099,8 +1096,8 @@ function InvoiceDefaults({
             Enable automatic invoice reminders
           </label>
           <p>
-            Enabling reminders permits the backend to send automatic payment
-            reminder emails.
+            CoreOne will email customers automatic payment reminders when this
+            is enabled.
           </p>
         </ActionDialog>
       )}

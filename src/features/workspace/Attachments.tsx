@@ -63,9 +63,7 @@ export function AttachmentUpload({
             );
             const url = safeLink(upload.url);
             if (!url || upload.method !== "PUT" || file.size > upload.max_bytes)
-              throw Error(
-                "The API returned an invalid upload destination or limit.",
-              );
+              throw Error("We couldn’t prepare this upload. Please try again.");
             const response = await fetch(url, {
               method: "PUT",
               headers: upload.headers,

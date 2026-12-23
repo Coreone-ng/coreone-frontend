@@ -48,7 +48,7 @@ import {
   downloadPdf,
   fetchAll,
 } from "./CommerceUI";
-import { ResourceState, NoBusiness, LiveNotice } from "./UI";
+import { ResourceState, NoBusiness } from "./UI";
 import { ContactEditor } from "./LiveContacts";
 import { PaymentEditor } from "./LivePayments";
 import { AttachmentUpload } from "./Attachments";
@@ -150,10 +150,15 @@ export function DocumentEditor({
         sample={false}
         onClose={close}
       >
-        <LiveNotice>
-          Saving creates or replaces a draft. Preview totals come from the API;
-          issuing, approval and recording are separate actions.
-        </LiveNotice>
+        <p className={styles.inlineNotice}>
+          Save a draft to review the totals before you{" "}
+          {kind === "invoices"
+            ? "issue the invoice"
+            : kind === "bills"
+              ? "approve the bill"
+              : "record the expense"}
+          .
+        </p>
         <form
           onChange={() => setDirty(true)}
           onSubmit={async (event) => {
@@ -333,9 +338,7 @@ export function DocumentEditor({
             )}
             <Field
               label={`${singular(kind)} Number`}
-              value={
-                document ? docNumber(document) : "Assigned by the API on save"
-              }
+              value={document ? docNumber(document) : "Assigned when you save"}
               readOnly
             />
             {kind === "invoices" && (
@@ -436,7 +439,7 @@ export function DocumentEditor({
                   name="payment_account_id"
                   defaultValue={expense?.payment_account.id || ""}
                 >
-                  <option value="">API default cash / bank account</option>
+                  <option value="">Default cash or bank account</option>
                   {accounts.data?.data
                     .filter(
                       (item) =>
@@ -482,7 +485,7 @@ export function DocumentEditor({
                 >
                   <option value="">
                     {kind === "invoices"
-                      ? "API default income account"
+                      ? "Default income account"
                       : "Select category"}
                   </option>
                   {accounts.data?.data
@@ -785,7 +788,13 @@ export function DocumentList({
       <ModuleHeading
         section={kind === "invoices" ? "Invoicing" : "Expenses & Bills"}
         title={humanize(kind)}
-        description="Live records for the selected business."
+        description={
+          kind === "invoices"
+            ? "Create invoices and track customer payments."
+            : kind === "bills"
+              ? "Manage vendor bills and track what you owe."
+              : "Record expenses and review your spending."
+        }
       >
         <AppButton
           variant="secondary"
@@ -830,7 +839,6 @@ export function DocumentList({
           New {singular(kind)}
         </AppButton>
       </ModuleHeading>
-      <LiveNotice />
       <ResourceState
         {...summary}
         variant="summary"
@@ -874,11 +882,12 @@ export function DocumentList({
           ]}
         />
       )}
-      <p className={styles.small}>
-        Cards show API totals; search and status filter the list. Expense cards
-        follow the date range. Receipt scanning, automatic extraction and
-        statement import are not available yet.
-      </p>
+      {cards && (
+        <p className={styles.small}>
+          Search and status filters apply only to the list.
+          {expense && " The totals reflect the selected date range."}
+        </p>
+      )}
       <Panel className={styles.filters}>
         <Search
           label={`Search ${kind}`}
@@ -924,7 +933,7 @@ export function DocumentList({
       {list.data && (
         <RecordsTable
           pagination={false}
-          label={`Live ${kind}`}
+          label={humanize(kind)}
           headers={[
             "Number",
             "Date",
@@ -1036,7 +1045,8 @@ function DocumentDetail({
         `${path}/share-link`,
       );
       const url = safeLink(result.url);
-      if (!url) throw Error("The API returned an unsafe sharing URL.");
+      if (!url)
+        throw Error("We couldn’t verify the sharing link. Please try again.");
       setCheckoutLink(false);
       setLink(url);
     } catch (error) {
@@ -1303,7 +1313,10 @@ function DocumentDetail({
                 `${path}/payment-link`,
               );
               const url = safeLink(result.checkout_url);
-              if (!url) throw Error("The API returned an unsafe checkout URL.");
+              if (!url)
+                throw Error(
+                  "We couldn’t verify the checkout link. Please try again.",
+                );
               setCheckoutLink(true);
               setLink(url);
               setNotice(
