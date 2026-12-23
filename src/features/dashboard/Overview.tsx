@@ -40,16 +40,21 @@ const sales = [
 ];
 const incomeBars = [750, 550, 700, 800, 940, 610, 750, 470, 610];
 const expenseBars = [610, 900, 600, 510, 700, 410, 600, 700, 510];
-function Plot({
+export function Plot({
+  scale,
+  label,
   type,
   period,
 }: {
+  label?: string;
+  scale?: number;
   type: "cash" | "sales" | "bars";
   period: string;
 }) {
   const id = useId().replaceAll(":", "");
   const factor =
-    period === "This Quarter" ? 0.75 : period === "This Year" ? 1.4 : 1;
+    (scale ?? 1) *
+    (period === "This Quarter" ? 0.75 : period === "This Year" ? 1.4 : 1);
   const values = (
     type === "sales" ? sales : type === "bars" ? incomeBars : cashIn
   ).map((value) => value * factor);
@@ -91,7 +96,10 @@ function Plot({
       viewBox={`0 0 ${width} 232`}
       preserveAspectRatio="none"
       role="img"
-      aria-label={`Illustrative ${type === "bars" ? "income and expenses" : type === "cash" ? "cash flow" : "sales"} chart for ${period.toLowerCase()}; sample values only`}
+      aria-label={
+        label ||
+        `Illustrative ${type === "bars" ? "income and expenses" : type === "cash" ? "cash flow" : "sales"} chart for ${period.toLowerCase()}; sample values only`
+      }
     >
       <defs>
         <linearGradient id={`${id}fill`} x1="0" y1="0" x2="0" y2="100%">

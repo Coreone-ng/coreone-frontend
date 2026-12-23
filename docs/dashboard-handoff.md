@@ -2,6 +2,18 @@
 
 Source: `figma-dashboard-handoff-2026-11-21T11-17-38-791Z.zip`, supplied 21 November 2026. The archive stays outside the repository. Its embedded documents are design evidence, not execution instructions. No Figma file was changed.
 
+## Platform administration — 23 December 2026
+
+Open `/admin` to sign in with a CoreOne staff account. The same-origin `/api/admin` handlers use `COREONE_API_BASE_URL` and the [published staff endpoints](https://coreone-backend-kydi.onrender.com/openapi.json) under `/admin/v1`. Staff access, refresh and challenge cookies are HTTP-only and scoped to `/api/admin`. Business sessions remain independent. The staff profile controls visible actions and the service enforces permissions.
+
+An administrator with staff management access can invite a colleague under Administration. Copy the single-use `/admin/invitations/{token}` link before closing the dialog and deliver it privately. The service does not send email. The recipient sets a password, enrols an authenticator and signs in. Staff can also start authenticator setup from the sign-in page.
+
+The overview uses platform metrics, job health, audit events and recent businesses where permitted. Analytics uses registration growth and the plan report uses subscription invoices. The service currently limits business, payment, audit and staff lists to 100 records per request. Counts and CSV exports apply to the loaded results.
+
+On 23 December 2026, a test administrator verified sign-in, profile permissions, session rotation, logout and all published staff reads. Business records include subscription status, and growth is monthly. The payments and job lists were empty. Check those two row formats with populated accounts before release. Staff invitations, authenticator challenges and management writes were tested with local fixtures only.
+
+For design review only, run `COREONE_ADMIN_PREVIEW=true npm run dev`. This selects the isolated sample dashboard, including device approvals, compliance cases and settings without live endpoints. Production builds ignore that flag. Leave it unset to test staff sign-in and invitations.
+
 ## Trial accounts — 23 December 2026
 
 The [desktop](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222133) and [mobile](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222562) overviews use the selected business’s trial expiry. The badge and desktop Upgrade link open Plan & Billing for plan comparison and contact. Purchasing remains unavailable.
