@@ -118,6 +118,7 @@ export function DocumentEditor({
         },
       ],
   );
+  const numberLines = lines.length > 1;
   const accounts = useResource<{ data: Account[] }>(`orgs/${orgId}/accounts`);
   const taxes = useResource<{ data: ApiTaxRate[] }>(`orgs/${orgId}/tax-rates`);
   const [attachments, setAttachments] = useState<ApiAttachment[]>(
@@ -458,17 +459,17 @@ export function DocumentEditor({
             </h3>
             {lines.map((line, index) => (
               <fieldset className={ui.journalLine} key={index}>
-                <legend>Line {index + 1}</legend>
-                {kind === "invoices" && (
-                  <RemoteSelect
-                    path={`orgs/${orgId}/items`}
-                    label={`Product or Service ${index + 1}`}
-                    value={line.item_id}
-                    onChange={(value) => update(index, "item_id", value)}
-                  />
-                )}
+                <legend>{numberLines ? `Line ${index + 1}` : "Line"}</legend>
                 <Field
-                  label={`Description ${index + 1}`}
+                  label={
+                    kind === "invoices" ? "Product or Service" : "Description"
+                  }
+                  placeholder={
+                    kind === "invoices"
+                      ? "Enter a product or service description"
+                      : undefined
+                  }
+                  required={kind === "invoices" && !line.item_id}
                   value={line.description}
                   onChange={(event) =>
                     update(index, "description", event.target.value)
@@ -476,7 +477,7 @@ export function DocumentEditor({
                   maxLength={1000}
                 />
                 <Select
-                  label={`Account ${index + 1}`}
+                  label="Account"
                   value={line.account_id}
                   required={kind !== "invoices"}
                   onChange={(event) =>
@@ -505,7 +506,7 @@ export function DocumentEditor({
                 <div className={styles.formColumns}>
                   {kind !== "expenses" && (
                     <Field
-                      label={`Quantity ${index + 1}`}
+                      label="Quantity"
                       value={line.quantity}
                       onChange={(event) =>
                         update(index, "quantity", event.target.value)
@@ -515,11 +516,7 @@ export function DocumentEditor({
                     />
                   )}
                   <Field
-                    label={
-                      kind === "expenses"
-                        ? `Amount ${index + 1}`
-                        : `Rate ${index + 1}`
-                    }
+                    label={kind === "expenses" ? "Amount" : "Rate"}
                     value={line.price}
                     onChange={(event) =>
                       update(index, "price", event.target.value)
@@ -530,7 +527,7 @@ export function DocumentEditor({
                 </div>
                 {kind === "invoices" && (
                   <Field
-                    label={`Unit ${index + 1}`}
+                    label="Unit"
                     value={line.unit}
                     onChange={(event) =>
                       update(index, "unit", event.target.value)
@@ -539,7 +536,7 @@ export function DocumentEditor({
                   />
                 )}
                 <Select
-                  label={`Tax ${index + 1}`}
+                  label="Tax"
                   value={line.tax}
                   onChange={(event) => update(index, "tax", event.target.value)}
                 >
@@ -568,7 +565,7 @@ export function DocumentEditor({
                     setLines((current) => current.filter((_, i) => i !== index))
                   }
                 >
-                  Remove line {index + 1}
+                  {numberLines ? `Remove line ${index + 1}` : "Remove line"}
                 </AppButton>
               </fieldset>
             ))}
