@@ -14,6 +14,37 @@ export type LiveUser = {
   notify_in_app: boolean;
   marketing_opt_in: boolean;
 };
+export type BillingStatus = {
+  status:
+    | "none"
+    | "trialing"
+    | "pending_payment"
+    | "active"
+    | "past_due"
+    | "cancelled"
+    | "expired";
+  plan_name: string | null;
+  plan_code: string | null;
+  is_trial: boolean;
+  trial_expired: boolean;
+  days_remaining: number;
+  trial_ends_at: string | null;
+  current_period_end?: string | null;
+  cancel_at_period_end?: boolean;
+};
+export function trialLabel(plan?: BillingStatus, now = Date.now()) {
+  if (
+    !plan?.is_trial ||
+    plan.status !== "trialing" ||
+    plan.trial_expired ||
+    (plan.trial_ends_at && Date.parse(plan.trial_ends_at) <= now)
+  )
+    return "";
+  const days = plan.days_remaining;
+  return days === 0
+    ? "Ends today"
+    : `${days} ${days === 1 ? "day" : "days"} remaining`;
+}
 export type Organization = {
   id: string;
   legal_name: string;
@@ -214,6 +245,11 @@ export function workspaceRoute(parts: string[], method: string) {
     ["banks", ["GET"]],
     ["orgs", ["GET"]],
     [`orgs/${id}`, ["GET", "PATCH"]],
+    [`orgs/${id}/(billing/status|dashboard/overview)`, ["GET"]],
+    [
+      `orgs/${id}/dashboard/reports/(profit-and-loss|balance-sheet|general-ledger)`,
+      ["GET"],
+    ],
     [`orgs/${id}/(members|roles|audit-logs)`, ["GET"]],
     [`orgs/${id}/members/${id}`, ["PATCH"]],
     [`orgs/${id}/invitations`, ["GET", "POST"]],
@@ -264,6 +300,12 @@ export function isLiveWorkspacePath(path: string) {
   )
     return true;
   return [
+    "/dashboard",
+    "/dashboard/reporting",
+    "/dashboard/reporting/profit-loss",
+    "/dashboard/reporting/balance-sheet",
+    "/dashboard/reporting/general-ledger",
+    "/dashboard/settings/billing",
     "/dashboard/customers",
     "/dashboard/administration/teams",
     "/dashboard/administration/audit-logs",
@@ -282,9 +324,13 @@ export function isLiveWorkspacePath(path: string) {
   ].includes(path);
 }
 
-export function validMoneyTree(value: unknown): boolean {
+// Overview and financial reports return bare minor-unit integers.
+export function validMoneyTree(value: unknown, dashboard = false): boolean {
+  if (dashboard && typeof value === "number")
+    return Number.isSafeInteger(value);
   if (!value || typeof value !== "object") return true;
-  if (Array.isArray(value)) return value.every(validMoneyTree);
+  if (Array.isArray(value))
+    return value.every((item) => validMoneyTree(item, dashboard));
   const item = value as Record<string, unknown>;
   if (
     "amount" in item &&
@@ -292,7 +338,7 @@ export function validMoneyTree(value: unknown): boolean {
     (!Number.isSafeInteger(item.amount) || typeof item.currency !== "string")
   )
     return false;
-  return Object.values(item).every(validMoneyTree);
+  return Object.values(item).every((field) => validMoneyTree(field, dashboard));
 }
 
 export function safeLink(value: string) {
@@ -315,4 +361,26 @@ export function safeLink(value: string) {
 
 export function validQuantity(value: string) {
   return /^\d{1,10}(\.\d{1,4})?$/.test(value) && Number(value) > 0;
+}
+
+export type FinancialReportKind =
+  "profit-loss" | "balance-sheet" | "general-ledger";
+
+export function financialReportPath(
+  orgId: string,
+  kind: FinancialReportKind,
+  from: string,
+  to: string,
+  accountId: string,
+) {
+  if (!to || (kind !== "balance-sheet" && (!from || from > to))) return;
+  const base = `orgs/${orgId}/dashboard/reports`;
+  if (kind === "balance-sheet") return `${base}/balance-sheet?as_of=${to}`;
+  const query = new URLSearchParams({ from, to });
+  if (kind === "general-ledger") {
+    if (!isWorkspaceId(accountId)) return;
+    query.set("account_id", accountId);
+    return `${base}/general-ledger?${query}`;
+  }
+  return `${base}/profit-and-loss?${query}`;
 }

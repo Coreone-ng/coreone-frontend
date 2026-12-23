@@ -8,6 +8,8 @@ import {
   uploadCompletionPath,
   validMoneyTree,
   isLiveWorkspacePath,
+  trialLabel,
+  financialReportPath,
 } from "../src/features/workspace/model.ts";
 test("API money uses integer minor units and rejects imprecise inputs", () => {
   assert.equal(toMinor("1075.01"), 107501);
@@ -112,7 +114,16 @@ test("live labels identify connected pages and keep unsupported financial screen
   assert(isLiveWorkspacePath("/dashboard/expenses/transactions"));
   assert(isLiveWorkspacePath("/dashboard/reporting/payables"));
   assert(!isLiveWorkspacePath("/dashboard/bank-transactions"));
-  assert(!isLiveWorkspacePath("/dashboard/reporting/profit-loss"));
+  assert(!isLiveWorkspacePath("/dashboard/reporting/cash-flow"));
+  for (const path of [
+    "",
+    "/settings/billing",
+    "/reporting",
+    "/reporting/profit-loss",
+    "/reporting/balance-sheet",
+    "/reporting/general-ledger",
+  ])
+    assert(isLiveWorkspacePath("/dashboard" + path));
 });
 
 test("commerce proxy accepts exact document actions and keeps unrelated writes inaccessible", () => {
@@ -194,4 +205,99 @@ test("document quantities reject zero, exponent notation and unsupported precisi
   for (const q of ["1", "0.0001", "9999999999.9999"]) assert(validQuantity(q));
   for (const q of ["0", "-1", "1e2", "0.00001", "10000000000", "NaN", "1."])
     assert(!validQuantity(q));
+});
+
+test("billing and dashboard queries are GET only for a specific business", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  for (const path of [
+    "billing/status",
+    "dashboard/overview",
+    "dashboard/reports/profit-and-loss",
+    "dashboard/reports/general-ledger",
+    "dashboard/reports/balance-sheet",
+  ]) {
+    const parts = ["orgs", id, ...path.split("/")];
+    assert.equal(workspaceRoute(parts, "GET"), "/v1/" + parts.join("/"));
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+      assert.equal(workspaceRoute(parts, method), null);
+    assert.equal(
+      workspaceRoute(["orgs", "invalid", ...path.split("/")], "GET"),
+      null,
+    );
+  }
+});
+
+test("financial reports use only applicable filters and wait for valid account and dates", () => {
+  const account = "11111111-1111-4111-8111-111111111111";
+  const base = "orgs/business/dashboard/reports/";
+  const from = "2026-12-01",
+    to = "2026-12-23";
+  assert.equal(
+    financialReportPath("business", "balance-sheet", "", to, ""),
+    base + "balance-sheet?as_of=" + to,
+  );
+  assert.equal(
+    financialReportPath("business", "profit-loss", from, to, ""),
+    base + "profit-and-loss?from=" + from + "&to=" + to,
+  );
+  assert.equal(
+    financialReportPath("business", "general-ledger", from, to, account),
+    base +
+      "general-ledger?from=" +
+      from +
+      "&to=" +
+      to +
+      "&account_id=" +
+      account,
+  );
+  assert.equal(
+    financialReportPath("business", "general-ledger", from, to, ""),
+    undefined,
+  );
+  assert.equal(
+    financialReportPath("business", "profit-loss", to, from, ""),
+    undefined,
+  );
+  assert.equal(
+    financialReportPath("business", "balance-sheet", from, "", ""),
+    undefined,
+  );
+});
+
+test("dashboard minor-unit totals and ledger rows reject unsafe or fractional amounts", () => {
+  assert(
+    validMoneyTree({ income: 0, entries: [{ running_balance: -200 }] }, true),
+  );
+  assert(!validMoneyTree({ lines: [{ amount: 9007199254740992 }] }, true));
+  assert(!validMoneyTree({ net_income: 1.25 }, true));
+});
+
+test("trial UI follows the business billing status, calendar days and expiry", () => {
+  const plan = {
+    status: "trialing",
+    is_trial: true,
+    days_remaining: 8,
+    trial_ends_at: "2026-12-31T10:00:00Z",
+    trial_expired: false,
+  };
+  const now = Date.parse("2026-12-23T11:20:00Z");
+  assert.equal(trialLabel(plan, now), "8 days remaining");
+  assert.equal(
+    trialLabel({ ...plan, days_remaining: 1 }, now),
+    "1 day remaining",
+  );
+  assert.equal(trialLabel({ ...plan, days_remaining: 0 }, now), "Ends today");
+  assert.equal(trialLabel(plan, Date.parse(plan.trial_ends_at)), "");
+  assert.equal(trialLabel({ ...plan, trial_expired: true }, now), "");
+  assert.equal(trialLabel({ ...plan, is_trial: false }, now), "");
+  for (const status of [
+    "active",
+    "expired",
+    "cancelled",
+    "past_due",
+    "pending_payment",
+    "none",
+  ])
+    assert.equal(trialLabel({ ...plan, status }, now), "");
+  assert.equal(trialLabel(undefined, now), "");
 });

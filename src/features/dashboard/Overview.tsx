@@ -2,6 +2,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppButton, Icon, Panel, PendingDialog } from "./components";
+import { useWorkspace } from "./WorkspaceProvider";
+import { NoBusiness, ResourceState } from "@/features/workspace/UI";
+import { useBaseCurrency, useResource } from "@/features/workspace/client";
+import { formatMoney, humanize, type Page } from "@/features/workspace/model";
+import type { ApiInvoiceSummary } from "@/features/workspace/commerce-model";
+import type { EventRecord } from "@/features/workspace/Administration";
 import styles from "./Dashboard.module.css";
 
 const months = [
@@ -200,7 +206,9 @@ function ChartCard({
     >
       <div className={styles.chartHeader}>
         <div>
-          <h2>{title}</h2>
+          <h2>
+            {title} <small className={styles.demoPill}>Sample</small>
+          </h2>
           <p>{description}</p>
         </div>
         <label>
@@ -248,7 +256,9 @@ function Breakdown() {
   const selected = active === null ? null : categories[active];
   return (
     <Panel className={`${styles.chartCard} ${styles.breakdown}`}>
-      <h2>Expense Breakdown</h2>
+      <h2>
+        Expense Breakdown <small className={styles.demoPill}>Sample</small>
+      </h2>
       <p className={styles.muted}>
         See which categories account for the largest share of your spending.
       </p>
@@ -308,7 +318,36 @@ function Breakdown() {
     </Panel>
   );
 }
+type DashboardOverview = {
+  from: string;
+  to: string;
+  income: number;
+  expenses: number;
+  net_income: number;
+  accounts_receivable: number;
+  accounts_payable: number;
+};
+
 export function Overview() {
+  const { snapshot } = useWorkspace();
+  const orgId = snapshot.organization?.id;
+  return orgId ? (
+    <BusinessOverview key={orgId} orgId={orgId} />
+  ) : (
+    <NoBusiness />
+  );
+}
+
+function BusinessOverview({ orgId }: { orgId: string }) {
+  const base = `orgs/${orgId}`;
+  const currency = useBaseCurrency(orgId);
+  const totals = useResource<DashboardOverview>(base + "/dashboard/overview");
+  const activity = useResource<Page<EventRecord>>(base + "/audit-logs?limit=5");
+  const invoices = useResource<ApiInvoiceSummary>(base + "/invoices/summary");
+  const overdue = invoices.data?.overdue;
+  const data = totals.data;
+  const code = currency.data;
+
   const [pending, setPending] = useState("");
   const [allActions, setAllActions] = useState(false);
   const [allMetrics, setAllMetrics] = useState(false);
@@ -369,46 +408,96 @@ export function Overview() {
           <span className="sr-only"> quick actions</span>
         </button>
       </Panel>
-      <div
-        id="overview-metrics"
-        className={`${styles.overviewStats} ${allMetrics ? styles.expanded : ""}`}
-      >
-        {[
-          { title: "Total Balance", icon: "balance", color: "orange" },
-          { title: "Income", icon: "income", color: "green" },
-          { title: "Expenses", icon: "spending", color: "blue" },
-          { title: "Unpaid Invoices", icon: "unpaid", color: "lime" },
-        ].map((item) => (
-          <Panel key={item.title}>
-            <div className={styles.statTop}>
-              <span className={`${styles.metricIcon} ${styles[item.color]}`}>
-                <Icon name={item.icon} />
-              </span>
-              <div>
-                <p>{item.title}</p>
-                <strong>1Million</strong>
-              </div>
-            </div>
-            <p className={styles.trend}>
-              <Icon name="info" />
-              <span>
-                <Icon name="trend" />
-                100%
-              </span>{" "}
-              vs last month
-            </p>
-          </Panel>
-        ))}
-      </div>
-      <button
-        className={`${styles.mobileViewAll} ${styles.metricViewAll}`}
-        aria-expanded={allMetrics}
-        aria-controls="overview-metrics"
-        onClick={() => setAllMetrics(!allMetrics)}
-      >
-        {allMetrics ? "View less" : "View all"}
-        <span className="sr-only"> metrics</span>
-      </button>
+      <ResourceState
+        {...currency}
+        variant="summary"
+        label="Loading business currency"
+      />
+      {currency.data && (
+        <ResourceState {...totals} variant="summary" label="Loading overview" />
+      )}
+      {data && code && (
+        <>
+          <div className={styles.overviewPeriod}>
+            <span>
+              {data.from} – {data.to}
+            </span>
+            <span>
+              Net income{" "}
+              <strong>
+                {formatMoney({
+                  amount: data.net_income,
+                  currency: code,
+                })}
+              </strong>
+            </span>
+          </div>
+          <div
+            id="overview-metrics"
+            className={`${styles.overviewStats} ${allMetrics ? styles.expanded : ""}`}
+          >
+            {[
+              {
+                title: "Income",
+                amount: data.income,
+                icon: "income",
+                color: "green",
+                hint: "Month to date",
+              },
+              {
+                title: "Expenses",
+                amount: data.expenses,
+                icon: "spending",
+                color: "blue",
+                hint: "Month to date",
+              },
+              {
+                title: "Receivables",
+                amount: data.accounts_receivable,
+                icon: "unpaid",
+                color: "lime",
+                hint: "Owed to you",
+              },
+              {
+                title: "Payables",
+                amount: data.accounts_payable,
+                icon: "balance",
+                color: "orange",
+                hint: "You owe",
+              },
+            ].map((item) => (
+              <Panel key={item.title}>
+                <div className={styles.statTop}>
+                  <span
+                    className={`${styles.metricIcon} ${styles[item.color]}`}
+                  >
+                    <Icon name={item.icon} />
+                  </span>
+                  <div>
+                    <p>{item.title}</p>
+                    <strong>
+                      {formatMoney({
+                        amount: item.amount,
+                        currency: code,
+                      })}
+                    </strong>
+                  </div>
+                </div>
+                <p className={styles.trend}>{item.hint}</p>
+              </Panel>
+            ))}
+          </div>
+          <button
+            className={`${styles.mobileViewAll} ${styles.metricViewAll}`}
+            aria-expanded={allMetrics}
+            aria-controls="overview-metrics"
+            onClick={() => setAllMetrics(!allMetrics)}
+          >
+            {allMetrics ? "View less" : "View all"}
+            <span className="sr-only"> metrics</span>
+          </button>
+        </>
+      )}
       <div className={styles.chartRow}>
         <ChartCard
           title="Cash Flow"
@@ -444,45 +533,32 @@ export function Overview() {
               View all
             </button>
           </div>
-          {[
-            "Invoice created",
-            "Expenses recorded",
-            "Expenses recorded",
-            "Invoice created",
-            "Invoice created",
-          ].map((label, index) => (
-            <div className={styles.activityRow} key={index}>
-              <span
-                className={`${styles.metricIcon} ${styles.activityIcon}`}
-                style={{
-                  background: [
-                    "#e5f1e9",
-                    "#e6e5f1",
-                    "#f1ebe5",
-                    "#f1e5ef",
-                    "#f1e5e5",
-                  ][index],
-                }}
-              >
-                <Icon
-                  name={
-                    [
-                      "activity-invoice",
-                      "activity-bill",
-                      "activity-expense",
-                      "activity-receipt",
-                      "activity-issued",
-                    ][index]
-                  }
-                />
+          <ResourceState
+            {...activity}
+            variant="table"
+            label="Loading recent activity"
+          />
+          {activity.data?.data.length === 0 && (
+            <p className={styles.small}>No recent activity.</p>
+          )}
+          {activity.data?.data.map((event) => (
+            <div className={styles.activityRow} key={event.id}>
+              <span className={`${styles.metricIcon} ${styles.activityIcon}`}>
+                <Icon name="activity-receipt" />
               </span>
               <div>
-                <strong>{label}</strong>
-                <p>INV-0024 · Acme Solutions</p>
+                <strong>{humanize(event.action.replace(/[.:-]/g, " "))}</strong>
+                <p>{event.target_label || humanize(event.module)}</p>
               </div>
               <div>
-                <strong>{index === 1 ? "− " : ""}₦450,000</strong>
-                <p>Today</p>
+                <strong>
+                  {event.actor_name || humanize(event.actor_type)}
+                </strong>
+                <p>
+                  {new Date(event.created_at).toLocaleDateString("en-GB", {
+                    timeZone: "Africa/Lagos",
+                  })}
+                </p>
               </div>
             </div>
           ))}
@@ -492,16 +568,28 @@ export function Overview() {
           <p className={styles.muted}>
             Review outstanding tasks to keep your business records up to date.
           </p>
-          {[0, 1, 2, 3].map((index) => (
-            <button
-              key={index}
-              onClick={() => router.push("/dashboard/invoicing?status=overdue")}
-            >
-              <strong>Overdue invoices</strong>
-              <span>3 invoices are past their due date.</span>
-              <Icon name="attention-arrow" />
-            </button>
-          ))}
+          <ResourceState
+            {...invoices}
+            variant="summary"
+            label="Loading overdue invoices"
+          />
+          {overdue &&
+            (overdue.count > 0 ? (
+              <button
+                onClick={() =>
+                  router.push("/dashboard/invoicing?status=overdue")
+                }
+              >
+                <strong>
+                  {overdue.count} overdue{" "}
+                  {overdue.count === 1 ? "invoice" : "invoices"}
+                </strong>
+                <span>{formatMoney(overdue.amount)} outstanding</span>
+                <Icon name="attention-arrow" />
+              </button>
+            ) : (
+              <p className={styles.small}>No overdue invoices.</p>
+            ))}
         </Panel>
       </div>
       {pending && (

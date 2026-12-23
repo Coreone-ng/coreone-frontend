@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { validMoneyTree } from "./model";
+import { validMoneyTree, type Organization } from "./model";
 import { authRequest, AuthError } from "@/features/auth/client";
 let refreshing: Promise<unknown> | undefined;
 export async function workspaceRequest<T>(
@@ -44,7 +44,7 @@ export async function workspaceRequest<T>(
     message: "We couldn’t load these details. Please try again.",
   }));
   if (!response.ok) throw new AuthError({ ...data, status: response.status });
-  if (!validMoneyTree(data))
+  if (!validMoneyTree(data, path.split("/")[2] === "dashboard"))
     throw new AuthError({
       message:
         "An amount can’t be displayed accurately. We’ve hidden the figures to avoid showing incorrect totals.",
@@ -110,4 +110,14 @@ export function errorText(error: unknown) {
   return error instanceof Error
     ? error.message
     : "Could not complete the request.";
+}
+
+async function loadCurrency(path: string, signal: AbortSignal) {
+  const business = await workspaceRequest<Organization>(path, { signal });
+  if (!/^[A-Z]{3}$/.test(business.base_currency))
+    throw Error("We couldn’t confirm the business currency. Please try again.");
+  return business.base_currency;
+}
+export function useBaseCurrency(orgId: string) {
+  return useResource(`orgs/${orgId}`, loadCurrency);
 }

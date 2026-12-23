@@ -5,7 +5,6 @@ import { createRequire } from "node:module";
 import {
   destination,
   pendingAfterVerification,
-  trialDaysRemaining,
 } from "../src/features/auth/model.ts";
 import { loadSessionAfterAuth } from "../src/features/auth/client.ts";
 import {
@@ -61,61 +60,6 @@ function request(
   });
 }
 afterEach(() => mock.restoreAll());
-
-test("trial countdown rounds up partial days and ends at expiry", () => {
-  const now = Date.parse("2026-12-23T10:00:00Z");
-  assert.equal(trialDaysRemaining(Date.parse("2027-01-06T10:00:00Z"), now), 14);
-  assert.equal(trialDaysRemaining(now + 1, now), 1);
-  for (const end of [now, now - 1, undefined, NaN, Infinity])
-    assert.equal(trialDaysRemaining(end, now), 0);
-});
-
-test("session scopes trial dates to eligible businesses in this membership", async () => {
-  const previous = process.env.COREONE_TRIAL_ENDS;
-  const future = "2099-01-01T00:00:00Z";
-  const data = ["trial", "standard", "expired", "suspended", "invalid"].map(
-    (id) => ({
-      id,
-      legal_name: id,
-      status: id === "suspended" ? "suspended" : "active",
-    }),
-  );
-  mock.method(globalThis, "fetch", async (url) =>
-    Response.json(
-      new URL(url).pathname === "/v1/me" ? { email_verified: true } : { data },
-    ),
-  );
-  async function load() {
-    const response = await handleAuth(
-      request("session", null, {}, "coreone_access=test"),
-      "session",
-    );
-    assert.equal(response.status, 200);
-    return response.json();
-  }
-  try {
-    process.env.COREONE_TRIAL_ENDS = JSON.stringify({
-      trial: future,
-      expired: "2000-01-01T00:00:00Z",
-      suspended: future,
-      other: future,
-      invalid: "2099-02-31T00:00:00Z",
-    });
-    const session = await load();
-    assert.deepEqual(
-      session.organizations.map((o) => o.trialEndsAt),
-      [Date.parse(future), undefined, undefined, undefined, undefined],
-    );
-    assert.ok(!JSON.stringify(session).includes("other"));
-    for (const config of ["", "{", "[]", "null"]) {
-      process.env.COREONE_TRIAL_ENDS = config;
-      assert.deepEqual((await load()).organizations, data);
-    }
-  } finally {
-    if (previous === undefined) delete process.env.COREONE_TRIAL_ENDS;
-    else process.env.COREONE_TRIAL_ENDS = previous;
-  }
-});
 
 const complete = {
   ...emailStep,

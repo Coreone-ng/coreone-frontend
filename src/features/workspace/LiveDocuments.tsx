@@ -122,7 +122,7 @@ export function DocumentEditor({
   const accounts = useResource<{ data: Account[] }>(`orgs/${orgId}/accounts`);
   const taxes = useResource<{ data: ApiTaxRate[] }>(`orgs/${orgId}/tax-rates`);
   const [attachments, setAttachments] = useState<ApiAttachment[]>(
-    expense?.attachments || bill?.attachments || [],
+    document?.attachments || [],
   );
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -209,6 +209,7 @@ export function DocumentEditor({
               });
               body = {
                 lines: items,
+                attachment_ids: attachments.map((item) => item.id),
                 ...(currency ? { currency } : {}),
                 ...(data.get("fx_rate")
                   ? { fx_rate: String(data.get("fx_rate")) }
@@ -258,7 +259,6 @@ export function DocumentEditor({
                   vendor_reference: String(data.get("reference")),
                   description: String(data.get("description")),
                   internal_notes: String(data.get("notes")),
-                  attachment_ids: attachments.map((item) => item.id),
                 };
               } else {
                 body = {
@@ -278,7 +278,6 @@ export function DocumentEditor({
                   reference: String(data.get("reference")),
                   description: String(data.get("description")),
                   internal_notes: String(data.get("notes")),
-                  attachment_ids: attachments.map((item) => item.id),
                   status: "draft",
                 };
               }
@@ -645,17 +644,17 @@ export function DocumentEditor({
                   }
                   maxLength={2000}
                 />
-                <AttachmentUpload
-                  orgId={orgId}
-                  items={attachments}
-                  onBusy={setUploading}
-                  onChange={(items) => {
-                    setAttachments(items);
-                    setDirty(true);
-                  }}
-                />
               </>
             )}
+            <AttachmentUpload
+              orgId={orgId}
+              items={attachments}
+              onBusy={setUploading}
+              onChange={(items) => {
+                setAttachments(items);
+                setDirty(true);
+              }}
+            />
           </fieldset>
           <div className={styles.dialogActions}>
             <AppButton
@@ -1239,7 +1238,7 @@ function DocumentDetail({
                 />
               </section>
             )}
-            {"attachments" in doc && doc.attachments && (
+            {kind !== "invoices" && doc.attachments && (
               <section>
                 <h3>Attachments</h3>
                 <ul>

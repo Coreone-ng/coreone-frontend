@@ -6,13 +6,15 @@ Source: `figma-dashboard-handoff-2026-11-21T11-17-38-791Z.zip`, supplied 21 Nove
 
 The [desktop](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222133) and [mobile](https://www.figma.com/design/2qQKG9o2XCMMP5HOofN8Hs/CoreOne-Designs?node-id=1560-222562) overviews use the selected business’s trial expiry. The badge and desktop Upgrade link open Plan & Billing for plan comparison and contact. Purchasing remains unavailable.
 
-Until the API returns subscription data, set `COREONE_TRIAL_ENDS` on the server (locally in `.env.local`) and restart. Use a JSON object mapping business IDs to UTC expiry timestamps. Replace the example ID and date with confirmed values.
+The selected business now supplies its plan and remaining trial days through `GET /v1/orgs/{orgId}/billing/status`. The former `COREONE_TRIAL_ENDS` override has been retired. Billing requires `billing.manage`. If the user lacks permission, the dashboard hides the trial prompt and Plan & Billing explains the access restriction. No payment or subscription changes are available.
 
-```dotenv
-COREONE_TRIAL_ENDS='{"business-id":"2027-01-06T10:00:00Z"}'
-```
+## Dashboard and reporting updates
 
-Only listed active or onboarding memberships with a future expiry show the trial UI. Remove the entry after an upgrade. Remaining days round up, and the trial UI disappears at expiry. This setting only controls display. Access and billing remain under backend control. When the schema is ready, replace the lookup in `src/features/auth/server.ts` with the API’s trial status and expiry.
+- The overview uses `dashboard/overview` and the business base currency for month-to-date income, expenses, net income and open receivables and payables. Recent activity and overdue invoices use audit logs and invoice summaries. Charts remain labeled samples pending historical series.
+- Profit & Loss, Balance Sheet and General Ledger use the selected business’s `dashboard/reports` endpoints and require `reports.read`. CSV exports use minor units with currency codes. The general ledger requires an account selection. Each report exports separately from the sample reports.
+- Invoice drafts accept completed attachment IDs through `attachment_ids`, as bills and expenses do. Existing invoices still support adding a file directly from the details panel.
+
+These updates supersede the earlier notes below.
 
 ## CoreOne Designs review — 15 December 2026
 

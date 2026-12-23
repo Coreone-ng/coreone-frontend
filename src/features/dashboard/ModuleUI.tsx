@@ -29,11 +29,13 @@ export function ModuleHeading({
 }
 export function SummaryCards({
   items,
+  className = "",
 }: {
   items: { label: string; value: ReactNode; hint?: string; icon?: string }[];
+  className?: string;
 }) {
   return (
-    <Panel className={ui.summaryCards}>
+    <Panel className={`${ui.summaryCards} ${className}`}>
       {items.map((item) => (
         <div key={item.label}>
           <p>

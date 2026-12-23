@@ -103,6 +103,7 @@ export type ApiCreateContactNoteRequest = {
   invoice_id?: string;
 };
 export type ApiInvoice = {
+  attachments?: ApiAttachment[];
   amount_paid: Money;
   balance_due: Money;
   contact: ApiInvoiceContact;
@@ -175,6 +176,7 @@ export type ApiPaymentMethod =
 export type ApiInvoiceStatus =
   "draft" | "issued" | "partially_paid" | "paid" | "void";
 export type ApiInvoiceRequest = {
+  attachment_ids?: string[];
   contact_id: string;
   currency?: ApiCurrency;
   customer_notes?: string;

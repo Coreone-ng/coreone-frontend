@@ -22,30 +22,6 @@ const base = () =>
     process.env.COREONE_API_BASE_URL ||
     "https://coreone-backend-kydi.onrender.com"
   ).replace(/\/$/, "");
-// Temporary display data until the org API exposes subscription status.
-// Only return a timestamp for businesses already present in the user's session.
-function configuredTrials() {
-  const trials = new Map<string, number>();
-  const raw = process.env.COREONE_TRIAL_ENDS;
-  if (!raw) return trials;
-  try {
-    const entries: unknown = JSON.parse(raw);
-    if (!entries || typeof entries !== "object" || Array.isArray(entries))
-      return trials;
-    for (const [id, value] of Object.entries(entries)) {
-      if (typeof value !== "string") continue;
-      const end = Date.parse(value);
-      if (!Number.isFinite(end) || end <= Date.now()) continue;
-      const iso = new Date(end).toISOString();
-      if (value === iso || value === iso.replace(".000Z", "Z"))
-        trials.set(id, end);
-    }
-  } catch {
-    // Malformed optional configuration must not block access to the dashboard.
-  }
-  return trials;
-}
-
 const names = {
   access: "coreone_access",
   refresh: "coreone_refresh",
@@ -242,7 +218,6 @@ export async function handleAuth(request: NextRequest, action: string) {
                 },
                 503,
               );
-            const trials = configuredTrials();
             snapshot.organizations = data.map(
               (org: {
                 id: string;
@@ -256,10 +231,6 @@ export async function handleAuth(request: NextRequest, action: string) {
                 role: org.role,
                 is_owner: org.is_owner,
                 status: org.status,
-                trialEndsAt:
-                  org.status === "active" || org.status === "onboarding"
-                    ? trials.get(org.id)
-                    : undefined,
               }),
             );
             snapshot.next_step = data.length ? "dashboard" : "create_business";

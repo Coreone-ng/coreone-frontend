@@ -11,12 +11,9 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { loadSession } from "@/features/auth/client";
-import {
-  dayMs,
-  trialDaysRemaining,
-  type Snapshot,
-  type User,
-} from "@/features/auth/model";
+import type { Snapshot, User } from "@/features/auth/model";
+import type { BillingStatus } from "@/features/workspace/model";
+import { useResource } from "@/features/workspace/client";
 import { sampleContacts, type Contact } from "./model";
 import { createDemoState, type DemoState } from "./demo";
 import styles from "./Dashboard.module.css";
@@ -25,7 +22,7 @@ type Workspace = {
   demo: DemoState;
   setDemo: React.Dispatch<React.SetStateAction<DemoState>>;
   snapshot: Snapshot;
-  trialDays: number;
+  billing: ReturnType<typeof useResource<BillingStatus>>;
   logoPreview?: string;
   previewLogo: (file?: File) => void;
   refreshSession: () => Promise<void>;
@@ -44,27 +41,24 @@ export function useWorkspace() {
   if (!context) throw new Error("Workspace provider is required");
   return context;
 }
-function useTrialDays(end?: number) {
-  const [now, setNow] = useState(Date.now);
-  const days = trialDaysRemaining(end, now);
-  useEffect(() => {
-    if (!end || !days) return;
-    // Update at the next day boundary, including the instant the trial ends.
-    const delay = end - (days - 1) * dayMs - Date.now();
-    const timer = window.setTimeout(
-      () => setNow(Date.now()),
-      Math.max(0, delay),
-    );
-    return () => window.clearTimeout(timer);
-  }, [end, days, now]);
-  return days;
-}
-
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [demo, setDemo] = useState(createDemoState);
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<Snapshot>();
-  const trialDays = useTrialDays(snapshot?.organization?.trialEndsAt);
+  const orgId = snapshot?.organization?.id;
+  const billing = useResource<BillingStatus>(
+    orgId ? `orgs/${orgId}/billing/status` : undefined,
+  );
+  const { reload: refreshBilling } = billing;
+  const trialEnd = billing.data?.trial_ends_at;
+  useEffect(() => {
+    if (!trialEnd || !billing.data?.is_trial) return;
+    const delay = Date.parse(trialEnd) - Date.now();
+    if (delay > 0 && delay < 2147483647) {
+      const timer = window.setTimeout(refreshBilling, delay);
+      return () => window.clearTimeout(timer);
+    }
+  }, [trialEnd, billing.data?.is_trial, refreshBilling]);
   // The API has no logo field. Never persist a preview or share it across businesses.
   const [logo, setLogo] = useState<{ organization: string; url: string }>();
   useEffect(
@@ -113,12 +107,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         selectedOrganization.current = data.organization.id;
       }
       setSnapshot(data);
+      refreshBilling();
     } catch {
       setError("We couldn’t check your session. Please retry.");
     } finally {
       checking.current = false;
     }
-  }, [router]);
+  }, [router, refreshBilling]);
   useEffect(() => {
     void check();
     const focus = () => {
@@ -184,7 +179,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         demo,
         setDemo,
         snapshot,
-        trialDays,
+        billing,
         logoPreview:
           logo?.organization === snapshot.organization?.id
             ? logo?.url

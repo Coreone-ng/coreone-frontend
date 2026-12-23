@@ -45,7 +45,7 @@ type Invitation = {
   created_at: string;
 };
 type Person = Member | Invitation;
-type EventRecord = {
+export type EventRecord = {
   id: number;
   created_at: string;
   category: "admin" | "security" | "system";

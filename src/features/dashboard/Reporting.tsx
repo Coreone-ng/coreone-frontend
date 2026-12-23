@@ -61,14 +61,8 @@ export function ReportingHub() {
     const models = reportDefinitions
       .filter(
         (item) =>
-          ![
-            "bank-activity",
-            "trial-balance",
-            "journal-entries",
-            "receivables",
-            "payables",
-            "expenses-summary",
-          ].includes(item.id),
+          item.id !== "bank-activity" &&
+          !isLiveWorkspacePath(reportHref(item.id)),
       )
       .map((item) => buildReport(item.id as ReportId, demo, contacts));
     const rows: (string | number)[][] = models.flatMap((model) => [
@@ -87,23 +81,14 @@ export function ReportingHub() {
       ]),
       ...reportCsvRows(model).map((row) => [model.title, "Record", ...row]),
     ]);
-    rows.push(
-      [
-        "Trial Balance",
-        "Separate export",
-        "Export from the Trial Balance page.",
-      ],
-      [
-        "Journal Entries Report",
-        "Separate export",
-        "Export from the Journal Entries Report page.",
-      ],
-    );
-    rows.push([
-      "Receivables / Payables / Expenses Summary",
-      "Separate exports",
-      "Export from each report page.",
-    ]);
+    for (const item of reportDefinitions) {
+      if (isLiveWorkspacePath(reportHref(item.id)))
+        rows.push([
+          item.title,
+          "Separate export",
+          `Export from the ${item.title} page.`,
+        ]);
+    }
     rows.push([
       "Cash / Bank Activity",
       "Pending",
@@ -129,7 +114,7 @@ export function ReportingHub() {
       ]),
     );
     setNotice(
-      "Downloaded 7 demo reports. Open Trial Balance, Journal Entries, Receivables, Payables or Expenses Summary to export each report separately.",
+      `Downloaded ${models.length} demo reports. Open each remaining report to export it separately.`,
     );
   }
   return (

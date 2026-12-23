@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { isLiveWorkspacePath } from "@/features/workspace/model";
+import { isLiveWorkspacePath, trialLabel } from "@/features/workspace/model";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { authRequest } from "@/features/auth/client";
@@ -65,7 +65,7 @@ const navigation: (Destination & {
 ];
 
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { snapshot, demo, trialDays, selectOrganization } = useWorkspace();
+  const { snapshot, demo, billing, selectOrganization } = useWorkspace();
   const user = snapshot.user!;
   const router = useRouter();
   const path = usePathname();
@@ -107,7 +107,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     setExpanded(null);
   };
   const name = `${user.first_name} ${user.last_name}`.trim();
-  const remaining = `${trialDays} ${trialDays === 1 ? "day" : "days"} remaining`;
+  const remaining = trialLabel(billing.data);
   async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -236,15 +236,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         {nav}
-        {trialDays > 0 && !collapsed && (
+        {remaining && !collapsed && (
           <div className={styles.trialFooter}>
             <section className={styles.trialCard}>
               <div>
                 <p>You're on a free trial!</p>
                 <p>
-                  You have <strong>{remaining}</strong> in your free trial.
-                  Upgrade your plan to continue enjoying uninterrupted access to
-                  CoreOne.
+                  <strong>{remaining}</strong>. Upgrade your plan to continue
+                  enjoying uninterrupted access to CoreOne.
                 </p>
               </div>
               <div className={styles.trialArt}>
@@ -319,7 +318,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className={styles.headerActions}>
-            {trialDays > 0 && (
+            {remaining && (
               <Link
                 className={styles.trialBadge}
                 href={billingPath}

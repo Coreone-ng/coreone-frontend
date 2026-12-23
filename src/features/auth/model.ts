@@ -54,17 +54,8 @@ export type OrganizationSummary = {
   legal_name: string;
   role?: { id: string; name: string };
   is_owner?: boolean;
-  trialEndsAt?: number;
   status?: string;
 };
-export const dayMs = 86_400_000;
-
-export function trialDaysRemaining(end: number | undefined, now: number) {
-  return end && Number.isFinite(end) && end > now
-    ? Math.ceil((end - now) / dayMs)
-    : 0;
-}
-
 export type Snapshot = {
   organizations?: OrganizationSummary[];
   organization?: OrganizationSummary;
