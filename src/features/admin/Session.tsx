@@ -6,12 +6,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AuthShell } from "@/features/auth/AuthShell";
 import auth from "@/features/auth/AuthPage.module.css";
 import { admin, message, StaffError } from "./client";
 import a from "./Admin.module.css";
-import { type Section } from "./model";
+import { type Section, canView } from "./model";
 
 export type Staff = {
   id: string;
@@ -25,25 +25,7 @@ const session = createContext<Staff | null>(null);
 export const useStaff = () => useContext(session);
 export function allowed(staff: Staff | null, section: Section) {
   if (!staff) return true;
-  switch (section) {
-    case "devices":
-    case "compliance":
-      return false;
-    case "administration":
-      return staff.can("staff.read");
-    case "audit":
-      return staff.can("audit.read");
-    case "overview":
-      return staff.can("overview.read") || staff.can("system_health.read");
-    case "analytics":
-      return staff.can("overview.read");
-    case "plans":
-      return staff.can("payments.read");
-    case "settings":
-      return staff.can("plans.read");
-    default:
-      return staff.can(section + ".read");
-  }
+  return canView(section, staff.can);
 }
 export function Loading() {
   return (
@@ -102,7 +84,7 @@ function SignIn({
     setStep("login");
     setError("");
     if (success) enrolled();
-    if (invite) router.replace("/admin");
+    if (invite) router.replace("/admin/login");
   }
   return (
     <AuthShell setup={false} mode="sign-in" step={0}>
@@ -271,88 +253,117 @@ function SignIn({
     </AuthShell>
   );
 }
-export function StaffSession({ children }: { children: ReactNode }) {
-  const { section } = useParams<{ section?: string[] }>();
-  const invite =
-    section?.length === 2 && section[0] === "invitations"
-      ? section[1]
-      : undefined;
-  const [staff, setStaff] = useState<Staff | null>(null),
-    [busy, setBusy] = useState(true),
-    [notice, setNotice] = useState(""),
-    [failure, setFailure] = useState("");
-  const [attempt, retry] = useState(0);
+function notifyStaffTabs(change: "login" | "logout") {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel("coreone-staff");
+  channel.postMessage(change);
+  channel.close();
+}
+
+export function StaffLogin({
+  invite,
+  logoutFailed,
+}: {
+  invite?: string;
+  logoutFailed?: boolean;
+}) {
+  const [notice, setNotice] = useState(
+    logoutFailed
+      ? "Sign-out could not be confirmed. Please check your connection and try again."
+      : "",
+  );
+  return (
+    <SignIn
+      key={invite}
+      invite={invite}
+      notice={notice}
+      enrolled={() => setNotice("Authenticator enabled. Sign in to continue.")}
+      done={() => {
+        notifyStaffTabs("login");
+        window.location.replace("/admin");
+      }}
+    />
+  );
+}
+
+export function SessionRecovery({ renew }: { renew: boolean }) {
+  const [error, setError] = useState(!renew);
   useEffect(() => {
-    if (invite) return;
-    let valid = true;
-    function expired() {
-      if (valid) setStaff(null);
-    }
-    window.addEventListener("staff-expired", expired);
-    setBusy(true);
-    setFailure("");
+    if (!renew) return;
+    let current = true;
     admin("auth/me")
-      .then((user) => {
-        if (!valid) return;
-        const permissions = user.permissions;
-        if (!user.id || !user.email || !Array.isArray(permissions))
-          throw Error("Unable to verify staff permissions.");
-        setStaff({
-          id: String(user.id),
-          email: String(user.email),
-          name: String(user.full_name || user.email),
-          role: String(user.role || "Staff"),
-          can: (permission) => permissions.includes("platform." + permission),
-          signOut: async () => {
-            setStaff(null);
-            setBusy(true);
-            setNotice("");
-            try {
-              await admin("auth/logout", {});
-            } catch (e) {
-              setNotice(message(e));
-            } finally {
-              setBusy(false);
-            }
-          },
-        });
+      .then(() => {
+        if (current) window.location.reload();
       })
       .catch((e) => {
-        if (valid) {
-          setStaff(null);
-          if (!(e instanceof StaffError && e.status === 401))
-            setFailure(message(e));
-        }
-      })
-      .finally(() => {
-        if (valid) setBusy(false);
+        if (!current) return;
+        if (e instanceof StaffError && [401, 403].includes(e.status))
+          window.location.replace("/admin/login");
+        else setError(true);
       });
     return () => {
-      valid = false;
-      window.removeEventListener("staff-expired", expired);
+      current = false;
     };
-  }, [attempt, invite]);
-  if (!invite && busy) return <Loading />;
-  if (!invite && failure)
-    return (
-      <main className={a.notice} role="alert">
-        {failure} <button onClick={() => retry(attempt + 1)}>Retry</button>
-      </main>
-    );
-  if (invite || !staff)
-    return (
-      <SignIn
-        key={invite}
-        invite={invite}
-        notice={notice}
-        enrolled={() =>
-          setNotice("Authenticator enabled. Sign in to continue.")
-        }
-        done={() => {
-          setNotice("");
-          retry(attempt + 1);
-        }}
-      />
-    );
+  }, [renew]);
+  if (!error) return <Loading />;
+  return (
+    <main className={a.notice} role="alert">
+      Unable to verify access.{" "}
+      <button onClick={() => window.location.reload()}>Retry</button>
+    </main>
+  );
+}
+
+type Profile = Pick<Staff, "id" | "name" | "email" | "role"> & {
+  permissions: string[];
+};
+export function StaffSession({
+  children,
+  profile,
+}: {
+  children: ReactNode;
+  profile: Profile;
+}) {
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    function expired() {
+      setClosed(true);
+      window.location.replace("/admin/login");
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? null
+        : new BroadcastChannel("coreone-staff");
+    if (channel)
+      channel.onmessage = ({ data }) => {
+        if (data === "logout") expired();
+        if (data === "login") window.location.reload();
+      };
+    window.addEventListener("staff-expired", expired);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      channel?.close();
+      window.removeEventListener("staff-expired", expired);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, []);
+  if (closed) return <Loading />;
+  const staff: Staff = {
+    ...profile,
+    can: (permission) => profile.permissions.includes("platform." + permission),
+    signOut: async () => {
+      setClosed(true);
+      try {
+        await admin("auth/logout", {});
+        notifyStaffTabs("logout");
+        window.location.replace("/admin/login");
+      } catch {
+        window.location.replace("/admin/login?logout=unconfirmed");
+      }
+    },
+  };
   return <session.Provider value={staff}>{children}</session.Provider>;
 }

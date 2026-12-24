@@ -36,6 +36,30 @@ export const sections = {
 } as const;
 
 export type Section = keyof typeof sections;
+export function canView(
+  section: Section,
+  can: (permission: string) => boolean,
+) {
+  switch (section) {
+    case "devices":
+    case "compliance":
+      return false;
+    case "administration":
+      return can("staff.read");
+    case "audit":
+      return can("audit.read");
+    case "overview":
+      return can("overview.read") || can("system_health.read");
+    case "analytics":
+      return can("overview.read");
+    case "plans":
+      return can("payments.read");
+    case "settings":
+      return can("plans.read");
+    default:
+      return can(section + ".read");
+  }
+}
 export const href = (section: Section) =>
   section === "overview" ? "/admin" : "/admin/" + section;
 export const navigation: { label: string; icon: string; pages: Section[] }[] = [

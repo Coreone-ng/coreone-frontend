@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
 import {
   Icon,
@@ -176,14 +175,6 @@ export function AdminDashboard({ section }: { section: Section }) {
   const [period, setPeriod] = useState(1);
   const [title, defaultDescription] = sections[section];
   const staff = useStaff();
-  const router = useRouter();
-  useEffect(() => {
-    if (!staff || section !== "overview" || allowed(staff, section)) return;
-    const first = navigation
-      .flatMap((group) => group.pages)
-      .find((page) => allowed(staff, page));
-    if (first) router.replace(href(first));
-  }, [staff, section, router]);
   const description = staff
     ? ((
         {

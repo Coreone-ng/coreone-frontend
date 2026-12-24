@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server.js";
-import { handleAdmin } from "../src/features/admin/server.ts";
+import { handleAdmin, verifyStaff } from "../src/features/admin/server.ts";
+import { canView, sections } from "../src/features/admin/model.ts";
 import {
   minor,
   buildChange,
@@ -18,11 +19,68 @@ import {
 const origin = "https://coreone.example";
 const staff = "coreone_staff_access=staff; coreone_staff_refresh=refresh";
 const id = "12345678-1234-1234-1234-123456789abc";
+test("protected pages require a verified staff profile and a section grant", async (t) => {
+  const cookies = (cookie = "") =>
+    new NextRequest(origin + "/admin", { headers: { cookie } }).cookies;
+  const network = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({}, { status: 401 }),
+  );
+  assert.equal(await verifyStaff(cookies()), "denied");
+  assert.equal(
+    await verifyStaff(
+      cookies("coreone_access=normal; coreone_refresh=business"),
+    ),
+    "denied",
+  );
+  assert.equal(network.mock.callCount(), 0);
+  assert.equal(
+    await verifyStaff(cookies("coreone_staff_access=invalid")),
+    "denied",
+  );
+  assert.equal(await verifyStaff(cookies(staff)), "renew");
+  network.mock.mockImplementation(async () =>
+    Response.json({}, { status: 403 }),
+  );
+  assert.equal(await verifyStaff(cookies(staff)), "denied");
+  network.mock.mockImplementation(async () =>
+    Response.json({
+      id,
+      email: "user@example.test",
+      role: "Admin",
+      permissions: "*",
+    }),
+  );
+  assert.equal(await verifyStaff(cookies(staff)), "denied");
+  network.mock.mockImplementation(async () =>
+    Response.json({
+      id,
+      email: "staff@example.test",
+      role: "Billing",
+      permissions: ["platform.payments.read"],
+      access_token: "never expose",
+    }),
+  );
+  const profile = await verifyStaff(cookies(staff));
+  const [url, options] = network.mock.calls.at(-1).arguments;
+  assert.ok(url.endsWith("/admin/v1/auth/me"));
+  assert.equal(options.cache, "no-store");
+  assert.equal(options.headers.Authorization, "Bearer staff");
+  assert.equal(profile.access_token, undefined);
+  assert.deepEqual(
+    Object.keys(sections).filter((section) =>
+      canView(section, (p) => profile.permissions.includes("platform." + p)),
+    ),
+    ["payments", "plans"],
+  );
+  assert.ok(
+    Object.keys(sections).every((section) => !canView(section, () => false)),
+  );
+});
 function call(
   path,
   { body, method = body ? "POST" : "GET", cookie = "", from = origin } = {},
 ) {
-  const req = new NextRequest(origin + "/api/admin/" + path, {
+  const req = new NextRequest(origin + "/admin/api/" + path, {
     method,
     headers: {
       "content-type": "application/json",
@@ -93,7 +151,7 @@ test("direct login and TOTP completion isolate staff tokens in HTTP-only cookies
       const cookie = res.cookies.get("coreone_staff_" + name);
       assert.equal(cookie.httpOnly, true);
       assert.equal(cookie.secure, true);
-      assert.equal(cookie.path, "/api/admin");
+      assert.equal(cookie.path, "/admin");
       assert.equal(cookie.value, name === "access" ? "access" : "rotation");
     }
   }
@@ -418,7 +476,7 @@ test("concurrent staff requests share a refresh and retry once", async (t) => {
   let count = 0;
   const seen = new Set();
   t.mock.method(globalThis, "fetch", async (path) => {
-    if (path === "/api/admin/auth/refresh") {
+    if (path === "/admin/api/auth/refresh") {
       count++;
       return Response.json({});
     }

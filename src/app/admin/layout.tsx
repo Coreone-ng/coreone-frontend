@@ -1,22 +1,17 @@
 import { AdminPreview } from "@/features/admin/Preview";
-import { StaffSession } from "@/features/admin/Session";
+
 export const metadata = {
-  title: "Admin | CoreOne",
   robots: { index: false, follow: false },
+  referrer: "no-referrer",
 };
+
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  if (
+  const preview =
     process.env.NODE_ENV === "development" &&
-    process.env.COREONE_ADMIN_PREVIEW === "true"
-  )
-    return <AdminPreview>{children}</AdminPreview>;
-  return (
-    <StaffSession>
-      <AdminPreview live>{children}</AdminPreview>
-    </StaffSession>
-  );
+    process.env.COREONE_ADMIN_PREVIEW === "true";
+  return <AdminPreview live={!preview}>{children}</AdminPreview>;
 }

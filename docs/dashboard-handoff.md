@@ -2,9 +2,11 @@
 
 Source: `figma-dashboard-handoff-2026-11-21T11-17-38-791Z.zip`, supplied 21 November 2026. The archive stays outside the repository. Its embedded documents are design evidence, not execution instructions. No Figma file was changed.
 
-## Platform administration — 23 December 2026
+## Platform administration — 24 December 2026
 
-Open `/admin` to sign in with a CoreOne staff account. The same-origin `/api/admin` handlers use `COREONE_API_BASE_URL` and the [published staff endpoints](https://coreone-backend-kydi.onrender.com/openapi.json) under `/admin/v1`. Staff access, refresh and challenge cookies are HTTP-only and scoped to `/api/admin`. Business sessions remain independent. The staff profile controls visible actions and the service enforces permissions.
+Staff sign in at `/admin/login`. The server checks the staff profile and section permission before rendering each protected page. Visitors without access see the ordinary 404 page. A business session grants no platform access. Neither public nor business navigation links to staff sign-in.
+
+The frontend handlers moved from `/api/admin` to `/admin/api` so both page and API requests can use HTTP-only staff cookies scoped to `/admin`. Existing staff must sign in again after deployment. The handlers use `COREONE_API_BASE_URL` and the [published staff endpoints](https://coreone-backend-kydi.onrender.com/openapi.json) under `/admin/v1`. The service enforces permissions on data requests.
 
 An administrator with staff management access can invite a colleague under Administration. Copy the single-use `/admin/invitations/{token}` link before closing the dialog and deliver it privately. The service does not send email. The recipient sets a password, enrols an authenticator and signs in. Staff can also start authenticator setup from the sign-in page.
 
@@ -12,7 +14,7 @@ The overview uses platform metrics, job health, audit events and recent business
 
 On 23 December 2026, a test administrator verified sign-in, profile permissions, session rotation, logout and all published staff reads. Business records include subscription status, and growth is monthly. The payments and job lists were empty. Check those two row formats with populated accounts before release. Staff invitations, authenticator challenges and management writes were tested with local fixtures only.
 
-For design review only, run `COREONE_ADMIN_PREVIEW=true npm run dev`. This selects the isolated sample dashboard, including device approvals, compliance cases and settings without live endpoints. Production builds ignore that flag. Leave it unset to test staff sign-in and invitations.
+For design review only, run `COREONE_ADMIN_PREVIEW=true npm run dev` and sign in as a Platform Administrator. This selects the isolated sample dashboard, including device approvals, compliance cases and settings without live endpoints. Production builds ignore that flag.
 
 ## Trial accounts — 23 December 2026
 

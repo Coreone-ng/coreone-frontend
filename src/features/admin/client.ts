@@ -11,7 +11,7 @@ async function request(
   body?: Json,
   method = body ? "POST" : "GET",
 ): Promise<Json> {
-  const res = await fetch("/api/admin/" + path, {
+  const res = await fetch("/admin/api/" + path, {
     method,
     cache: "no-store",
     headers: body ? { "Content-Type": "application/json" } : undefined,

@@ -15,6 +15,50 @@ const headers = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
+const adminBase = () =>
+  (
+    process.env.COREONE_API_BASE_URL ||
+    "https://coreone-backend-kydi.onrender.com"
+  ).replace(/\/$/, "") + "/admin/v1/";
+
+type StaffCookies = { get: (name: string) => { value: string } | undefined };
+export async function verifyStaff(cookies: StaffCookies) {
+  const access = cookies.get(names.access)?.value;
+  const missing = cookies.get(names.refresh)?.value ? "renew" : "denied";
+  if (!access) return missing;
+  try {
+    const response = await fetch(adminBase() + "auth/me", {
+      headers: { Authorization: "Bearer " + access },
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(45000),
+    });
+    if (response.status === 401) return missing;
+    if (response.status === 403) return "denied";
+    if (!response.ok) return "unavailable";
+    const { id, email, full_name, role, permissions } = await response.json();
+    if (
+      typeof id !== "string" ||
+      !id ||
+      typeof email !== "string" ||
+      !email ||
+      typeof role !== "string" ||
+      !role ||
+      !Array.isArray(permissions) ||
+      !permissions.every((p) => typeof p === "string")
+    )
+      return "denied";
+    return {
+      id,
+      email,
+      name: String(full_name || email),
+      role,
+      permissions: permissions as string[],
+    };
+  } catch {
+    return "unavailable";
+  }
+}
 export async function handleAdmin(req: NextRequest, parts: string[]) {
   const method = req.method,
     path = parts.join("/");
@@ -43,7 +87,7 @@ export async function handleAdmin(req: NextRequest, parts: string[]) {
     maxAge?: number,
   ) =>
     res.cookies.set(names[key], value, {
-      path: "/api/admin",
+      path: "/admin",
       httpOnly: true,
       secure,
       sameSite: "strict",
@@ -103,11 +147,7 @@ export async function handleAdmin(req: NextRequest, parts: string[]) {
     body = JSON.stringify(fields);
     upstream["Content-Type"] = "application/json";
   }
-  const base = (
-    process.env.COREONE_API_BASE_URL ||
-    "https://coreone-backend-kydi.onrender.com"
-  ).replace(/\/$/, "");
-  const url = new URL(base + "/admin/v1/" + dest);
+  const url = new URL(adminBase() + dest);
   if (method === "GET")
     for (const [key, value] of req.nextUrl.searchParams) {
       if (
